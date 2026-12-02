@@ -5,9 +5,16 @@
 
 namespace buildengine
 {
+enum class BuildTargetType
+{
+    Executable,
+    Library
+};
+
 struct BuildTarget
 {
     std::string name;
+    BuildTargetType type;
 
     std::vector<std::filesystem::path> sources;
     std::vector<std::filesystem::path> includes;
