@@ -1,28 +1,44 @@
 #pragma once
 #include <filesystem>
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace buildengine
 {
-enum class BuildTargetType
+enum class BuildTargetType : uint8_t
 {
     Executable,
     Library
 };
 
-struct BuildTarget
+class BuildTarget
 {
-    std::string name;
-    BuildTargetType type;
+  public:
+    [[nodiscard]] std::string_view getName() const;
+    [[nodiscard]] const BuildTargetType& getType() const;
 
-    std::vector<std::filesystem::path> sources;
-    std::vector<std::filesystem::path> includes;
+    [[nodiscard]] std::span<const std::filesystem::path> getSources() const;
+    [[nodiscard]] std::span<const std::filesystem::path> getIncludes() const;
 
-    std::vector<std::string> dependencies;
-    std::vector<std::string> system_libs;
+    [[nodiscard]] std::span<const BuildTarget* const> getDependencies() const;
+    [[nodiscard]] std::span<const std::string> getSystemLibraries() const;
 
-    std::vector<std::string> compile_flags;
-    std::vector<std::string> link_flags;
+    [[nodiscard]] std::span<const std::string> getCompileFlags() const;
+    [[nodiscard]] std::span<const std::string> getLinkFlags() const;
+
+  private:
+    std::string name_;
+    BuildTargetType type_;
+
+    std::vector<std::filesystem::path> sources_;
+    std::vector<std::filesystem::path> includes_;
+
+    std::vector<const BuildTarget*> dependencies_;
+    std::vector<std::string> system_libraries_;
+
+    std::vector<std::string> compile_flags_;
+    std::vector<std::string> link_flags_;
 };
 } // namespace buildengine
