@@ -9,7 +9,7 @@ std::string_view BuildTarget::getName() const
     return name_;
 }
 
-const BuildTargetType& BuildTarget::getType() const
+BuildTargetType BuildTarget::getType() const
 {
     return type_;
 }

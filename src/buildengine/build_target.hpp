@@ -17,7 +17,7 @@ class BuildTarget
 {
   public:
     [[nodiscard]] std::string_view getName() const;
-    [[nodiscard]] const BuildTargetType& getType() const;
+    [[nodiscard]] BuildTargetType getType() const;
 
     [[nodiscard]] std::span<const std::filesystem::path> getSources() const;
     [[nodiscard]] std::span<const std::filesystem::path> getIncludes() const;
