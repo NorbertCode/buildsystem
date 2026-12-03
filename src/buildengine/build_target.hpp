@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <filesystem>
 #include <span>
 #include <string>
@@ -7,7 +8,7 @@
 
 namespace buildengine
 {
-enum class BuildTargetType : uint8_t
+enum class BuildTargetType : std::uint8_t
 {
     Executable,
     Library
