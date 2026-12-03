@@ -1,5 +1,6 @@
 add_library(
     buildengine
+    build_target.cpp
 )
 
 target_link_libraries(buildengine PRIVATE warnings sanitizers coverage)
