@@ -1,5 +1,6 @@
 #include "build_target.hpp"
 #include <filesystem>
+#include <functional>
 #include <string_view>
 
 namespace buildengine
@@ -24,7 +25,7 @@ std::span<const std::filesystem::path> BuildTarget::getIncludes() const
     return includes_;
 }
 
-std::span<const BuildTarget* const> BuildTarget::getDependencies() const
+std::span<const std::reference_wrapper<const BuildTarget>> BuildTarget::getDependencies() const
 {
     return dependencies_;
 }

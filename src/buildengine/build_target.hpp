@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -23,7 +24,7 @@ class BuildTarget
     [[nodiscard]] std::span<const std::filesystem::path> getSources() const;
     [[nodiscard]] std::span<const std::filesystem::path> getIncludes() const;
 
-    [[nodiscard]] std::span<const BuildTarget* const> getDependencies() const;
+    [[nodiscard]] std::span<const std::reference_wrapper<const BuildTarget>> getDependencies() const;
     [[nodiscard]] std::span<const std::string> getSystemLibraries() const;
 
     [[nodiscard]] std::span<const std::string> getCompileFlags() const;
@@ -36,7 +37,7 @@ class BuildTarget
     std::vector<std::filesystem::path> sources_;
     std::vector<std::filesystem::path> includes_;
 
-    std::vector<const BuildTarget*> dependencies_;
+    std::vector<std::reference_wrapper<const BuildTarget>> dependencies_;
     std::vector<std::string> system_libraries_;
 
     std::vector<std::string> compile_flags_;
