@@ -19,6 +19,10 @@ enum class BuildTargetType : std::uint8_t
 class BuildTarget
 {
   public:
+    BuildTarget(std::string name, BuildTargetType type, std::vector<std::filesystem::path> sources,
+                std::vector<std::filesystem::path> includes, std::vector<std::string> system_libraries,
+                std::vector<std::string> compile_flags, std::vector<std::string> link_flags);
+
     [[nodiscard]] std::string_view getName() const;
     [[nodiscard]] BuildTargetType getType() const;
 
@@ -33,6 +37,8 @@ class BuildTarget
 
     [[nodiscard]] std::vector<std::reference_wrapper<const std::filesystem::path>> getSourcesRecursively() const;
     [[nodiscard]] std::vector<std::string_view> getSystemLibrariesRecursively() const;
+
+    void addDependency(const BuildTarget& dependency);
 
   private:
     std::string name_;

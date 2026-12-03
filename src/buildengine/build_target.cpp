@@ -7,6 +7,15 @@
 
 namespace buildengine
 {
+BuildTarget::BuildTarget(std::string name, BuildTargetType type, std::vector<std::filesystem::path> sources,
+                         std::vector<std::filesystem::path> includes, std::vector<std::string> system_libraries,
+                         std::vector<std::string> compile_flags, std::vector<std::string> link_flags)
+    : name_(std::move(name)), type_(type), sources_(std::move(sources)), includes_(std::move(includes)),
+      system_libraries_(std::move(system_libraries)), compile_flags_(std::move(compile_flags)),
+      link_flags_(std::move(link_flags))
+{
+}
+
 std::string_view BuildTarget::getName() const
 {
     return name_;
@@ -67,6 +76,11 @@ std::vector<std::string_view> BuildTarget::getSystemLibrariesRecursively() const
     collectSystemLibraries(all_libraries, seen, visited);
 
     return all_libraries;
+}
+
+void BuildTarget::addDependency(const BuildTarget& dependency)
+{
+    dependencies_.emplace_back(dependency);
 }
 
 void BuildTarget::collectSources(std::vector<std::reference_wrapper<const std::filesystem::path>>& out,
