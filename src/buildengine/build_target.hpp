@@ -5,6 +5,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <vector>
 
 namespace buildengine
@@ -30,6 +31,9 @@ class BuildTarget
     [[nodiscard]] std::span<const std::string> getCompileFlags() const;
     [[nodiscard]] std::span<const std::string> getLinkFlags() const;
 
+    [[nodiscard]] std::vector<std::reference_wrapper<const std::filesystem::path>> getSourcesRecursively() const;
+    [[nodiscard]] std::vector<std::string_view> getSystemLibrariesRecursively() const;
+
   private:
     std::string name_;
     BuildTargetType type_;
@@ -42,5 +46,18 @@ class BuildTarget
 
     std::vector<std::string> compile_flags_;
     std::vector<std::string> link_flags_;
+
+    // Allow for cross-platform use because of how different OSes handle paths
+    using PathView = std::basic_string_view<std::filesystem::path::value_type>;
+
+    // The below methods have `out` as an argument to prevent allocations
+    // They also use pointers instead of reference_wrapper, because reference_wrapper isn't hashable
+
+    void collectSources(std::vector<std::reference_wrapper<const std::filesystem::path>>& out,
+                        std::unordered_set<PathView>& seen, // Can't be a ptr, because it would compare addresses
+                        std::unordered_set<const BuildTarget*>& visited) const;
+
+    void collectSystemLibraries(std::vector<std::string_view>& out, std::unordered_set<std::string_view>& seen,
+                                std::unordered_set<const BuildTarget*>& visited) const;
 };
 } // namespace buildengine
