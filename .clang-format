@@ -2,3 +2,4 @@ Language: Cpp
 BasedOnStyle: Microsoft
 Standard: c++20
 PointerAlignment: Left
+AllowShortFunctionsOnASingleLine: Empty
