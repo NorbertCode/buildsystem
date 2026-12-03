@@ -16,13 +16,31 @@ enum class BuildTargetType : std::uint8_t
     Library
 };
 
+/**
+ * @brief Target of the Build System - any library, executable, etc.
+ *
+ * Represents any target. Contains its source files, includes, dependencies, libraries and flags.
+ */
 class BuildTarget
 {
   public:
+    /**
+     * @brief BuildTarget Constructor.
+     *
+     * @param name Unique target name
+     * @param type Target type (executable or library)
+     * @param sources Paths to the target's source files
+     * @param includes Paths to the target's includes
+     * @param system_libraries System library names (for example: "pthread", without "-l")
+     * @param compile_flags Compilation flags (for example: "-Wall")
+     * @param link_flags Linking flags
+     */
     BuildTarget(std::string name, BuildTargetType type, std::vector<std::filesystem::path> sources,
                 std::vector<std::filesystem::path> includes, std::vector<std::string> system_libraries,
                 std::vector<std::string> compile_flags, std::vector<std::string> link_flags);
 
+    /// @name Getters
+    /// @{
     [[nodiscard]] std::string_view getName() const;
     [[nodiscard]] BuildTargetType getType() const;
 
@@ -30,14 +48,34 @@ class BuildTarget
     [[nodiscard]] std::span<const std::filesystem::path> getIncludes() const;
 
     [[nodiscard]] std::span<const std::reference_wrapper<const BuildTarget>> getDependencies() const;
+
+    /**
+     * @return References to system library names in a format like "pthread". The names do **not** include "-l".
+     */
     [[nodiscard]] std::span<const std::string> getSystemLibraries() const;
 
     [[nodiscard]] std::span<const std::string> getCompileFlags() const;
     [[nodiscard]] std::span<const std::string> getLinkFlags() const;
 
+    /**
+     * @brief Collects source files of this build target and all its dependencies recursively without duplicates.
+     * @return References to source file paths.
+     * @warning This assumes no cyclic dependencies are present - you must check this yourself beforehand.
+     */
     [[nodiscard]] std::vector<std::reference_wrapper<const std::filesystem::path>> getSourcesRecursively() const;
-    [[nodiscard]] std::vector<std::string_view> getSystemLibrariesRecursively() const;
 
+    /**
+     * @brief Collects system libraries of this build target and all its dependencies recursively without duplicates.
+     * @return References to system library names in a format like "pthread". The names do **not** include "-l".
+     * @warning This assumes no cyclic dependencies are present - you must check this yourself beforehand.
+     */
+    [[nodiscard]] std::vector<std::string_view> getSystemLibrariesRecursively() const;
+    /// @}
+
+    /**
+     * @brief Adds a dependency to this build target.
+     * @warning Make sure the dependency `BuildTarget` outlives this to avoid dangling references.
+     */
     void addDependency(const BuildTarget& dependency);
 
   private:
