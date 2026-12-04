@@ -74,7 +74,9 @@ class BuildTarget
 
     /**
      * @brief Adds a dependency to this build target.
-     * @warning Make sure the dependency `BuildTarget` outlives this to avoid dangling references.
+     * @warning This stores a reference, which may lead to dangling references. Please ensure the address of the
+     * BuildTarget won't change. In practice, this means that if you are storing BuildTargets in a vector, you cannot
+     * modify the vector after using addDependencies(), as this may cause address changes.
      */
     void addDependency(const BuildTarget& dependency);
 
