@@ -4,6 +4,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace buildengine
 {
@@ -47,8 +48,8 @@ class AbstractCompiler
      * @param target The target, from which all information about the source file should be taken from: includes,
      *               dependencies, flags, etc.
      */
-    [[nodiscard]] virtual std::string generateCompileCommand(const std::filesystem::path& source_file,
-                                                             const BuildTarget& target) const = 0;
+    [[nodiscard]] virtual std::vector<std::string> generateCompileCommand(const std::filesystem::path& source_file,
+                                                                          const BuildTarget& target) const = 0;
 
     /**
      * @brief Generates a linker command for the given target.
@@ -58,7 +59,7 @@ class AbstractCompiler
      *
      * @param target The target to be linked. Will use source files (and other data) from this target.
      */
-    [[nodiscard]] virtual std::string generateLinkCommand(const BuildTarget& target) const = 0;
+    [[nodiscard]] virtual std::vector<std::string> generateLinkCommand(const BuildTarget& target) const = 0;
 
   protected:
     [[nodiscard]]
