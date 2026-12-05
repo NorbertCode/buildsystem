@@ -1,0 +1,70 @@
+#pragma once
+#include "build_target.hpp"
+#include <filesystem>
+#include <string>
+#include <string_view>
+#include <utility>
+
+namespace buildengine
+{
+/// @brief Configuration options passed to compilers' constructors.
+struct CompilerConfig
+{
+    std::string cpp_standard; ///< C++ standard version, for example "c++11".
+};
+
+/**
+ * @brief Abstraction of a compiler.
+ *
+ * Provides a polymorphic interface for usage of different compilers.
+ */
+class AbstractCompiler
+{
+  public:
+    AbstractCompiler(CompilerConfig config) : config_(std::move(config)) {}
+    virtual ~AbstractCompiler() = default;
+
+    AbstractCompiler(const AbstractCompiler&) = default;
+    AbstractCompiler& operator=(const AbstractCompiler&) = default;
+
+    AbstractCompiler(AbstractCompiler&&) = default;
+    AbstractCompiler& operator=(AbstractCompiler&&) = default;
+
+    /**
+     * @brief Virtual name of the compiler. Derived classes override this to set their own names.
+     */
+    [[nodiscard]] virtual std::string_view getName() const = 0;
+
+    /**
+     * @brief Generates a compiler command for the given source file of the given target.
+     *
+     * Generates compilation commands like `g++ -c main.cpp -o main.o`. Must be linked in a separate step using
+     * generateLinkCommand().
+     *
+     * @param source_file The source file to compile. This should (but does not have to) be one of the source files from
+     *                    the target. Using a different file is most often not intended, but will result in it being
+     *                    compiled with all the options, includes, etc. of the target.
+     * @param target The target, from which all information about the source file should be taken from: includes,
+     *               dependencies, flags, etc.
+     */
+    [[nodiscard]] virtual std::string generateCompileCommand(const std::filesystem::path& source_file,
+                                                             const BuildTarget& target) const = 0;
+
+    /**
+     * @brief Generates a linker command for the given target.
+     *
+     * Generates linking commands like `g++ main.o lib.o -o main`. Must be compiled beforehand using
+     * generateCompileCommand().
+     *
+     * @param target The target to be linked. Will use source files (and other data) from this target.
+     */
+    [[nodiscard]] virtual std::string generateLinkCommand(const BuildTarget& target) const = 0;
+
+  protected:
+    [[nodiscard]]
+    const CompilerConfig& getConfig() const;
+
+  private:
+    CompilerConfig config_;
+};
+} // namespace buildengine
