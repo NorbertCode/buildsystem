@@ -1,5 +1,5 @@
 #pragma once
-#include <cstdint>
+#include "misc/build_target_type.hpp"
 #include <filesystem>
 #include <functional>
 #include <span>
@@ -10,11 +10,6 @@
 
 namespace buildengine
 {
-enum class BuildTargetType : std::uint8_t
-{
-    Executable,
-    Library
-};
 
 /**
  * @brief Target of the Build System - any library, executable, etc.
