@@ -4,5 +4,6 @@ add_executable(
 )
 
 add_subdirectory(buildengine)
+add_subdirectory(graphgenerator)
 
 target_link_libraries(buildsystem PRIVATE warnings sanitizers)

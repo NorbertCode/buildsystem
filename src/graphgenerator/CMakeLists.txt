@@ -1,0 +1,8 @@
+add_library(
+    graphgenerator
+    dag.cpp
+)
+
+target_link_libraries(graphgenerator PRIVATE warnings sanitizers coverage)
+
+target_include_directories(graphgenerator PUBLIC ${CMAKE_SOURCE_DIR}/src)
