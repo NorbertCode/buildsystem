@@ -15,6 +15,7 @@ set_target_properties(gtest gtest_main gmock gmock_main PROPERTIES EXPORT_COMPIL
 add_executable(
     tests
     buildengine/test_build_target.cpp
+    graphgenerator/test_dag.cpp
 )
 
 target_link_libraries(
@@ -24,6 +25,7 @@ target_link_libraries(
     warnings
     sanitizers
     buildengine
+    graphgenerator
 )
 
 include(GoogleTest)
