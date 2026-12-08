@@ -10,6 +10,8 @@ namespace graphgenerator
 
 using NodeId = u_int32_t;
 
+enum class SortAlgorithm : std::uint8_t;
+
 struct TargetNode
 {
     std::string name;
