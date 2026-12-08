@@ -1,6 +1,7 @@
 add_library(
     graphgenerator
     dag.cpp
+    topological_sort.cpp
 )
 
 target_link_libraries(graphgenerator PRIVATE warnings sanitizers coverage)
