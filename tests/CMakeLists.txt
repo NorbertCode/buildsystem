@@ -15,6 +15,7 @@ set_target_properties(gtest gtest_main gmock gmock_main PROPERTIES EXPORT_COMPIL
 add_executable(
     tests
     buildengine/test_build_target.cpp
+    buildengine/compiler/test_gcc_compiler.cpp
 )
 
 target_link_libraries(
