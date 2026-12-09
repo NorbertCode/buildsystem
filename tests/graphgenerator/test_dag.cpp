@@ -76,3 +76,19 @@ TEST(DAGTest, addDependency_DropsIfExists)
     EXPECT_EQ(test_graph.getNodeInDegree(0), 1);
     EXPECT_EQ(test_graph.getNodeDependents(1), test_dep);
 }
+
+TEST(DAGTest, addDependency_DropsIfSelfReference)
+{
+    graphgenerator::DAG test_graph;
+
+    test_graph.addNode("main");
+    test_graph.addNode("util");
+
+    test_graph.addDependency("main", "main");
+    test_graph.addDependency("util", "main");
+    std::vector<graphgenerator::NodeId> test_dep = {0};
+
+    EXPECT_EQ(test_graph.getNodeCount(), 2);
+    EXPECT_EQ(test_graph.getNodeInDegree(0), 1);
+    EXPECT_EQ(test_graph.getNodeDependents(1), test_dep);
+}
