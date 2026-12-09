@@ -18,6 +18,11 @@ void DAG::addNode(std::string const& target_name)
 
 void DAG::addDependency(std::string const& prerequisite_name, std::string const& dependent_name)
 {
+    if (prerequisite_name == dependent_name)
+    {
+        return;
+    }
+
     auto const p_iterator = name_to_index_.find(prerequisite_name);
     auto const d_iterator = name_to_index_.find(dependent_name);
 
