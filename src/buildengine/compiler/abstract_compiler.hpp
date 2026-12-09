@@ -69,7 +69,10 @@ class AbstractCompiler
         const BuildTarget& target) const = 0;
 
   protected:
-    [[nodiscard]] const CompilerConfig& getConfig() const;
+    [[nodiscard]] const CompilerConfig& getConfig() const
+    {
+        return config_;
+    };
 
   private:
     CompilerConfig config_;
