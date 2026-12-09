@@ -13,7 +13,6 @@ namespace buildengine
 struct CompilerConfig
 {
     std::string cpp_standard; ///< C++ standard version, for example "c++11".
-    std::filesystem::path build_path;
 };
 
 /**
