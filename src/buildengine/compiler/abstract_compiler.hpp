@@ -49,6 +49,7 @@ class AbstractCompiler
      * @param object_file Path of the output `.o` file.
      * @param target The target, from which all information about the source file should be taken from: includes,
      *               dependencies, flags, etc.
+     * @return Vector of arguments for the compiler commmand, with the first one being the name of the compiler.
      */
     [[nodiscard]] virtual std::vector<std::string> generateCompileCommand(const std::filesystem::path& source_file,
                                                                           const std::filesystem::path& object_file,
@@ -63,6 +64,7 @@ class AbstractCompiler
      * @param object_files Paths of files, which will be linked into output_file.
      * @param output_file Path of the output linked file.
      * @param target The target to be linked.
+     * @return Vector of arguments for the compiler link commmand, with the first one being the name of the compiler.
      */
     [[nodiscard]] virtual std::vector<std::string> generateLinkCommand(
         std::span<const std::filesystem::path> object_files, const std::filesystem::path& output_file,
