@@ -1,10 +1,9 @@
 #pragma once
 #include "build_target.hpp"
 #include "compiler/abstract_compiler.hpp"
-#include <functional>
 #include <memory>
+#include <span>
 #include <utility>
-#include <vector>
 
 namespace buildengine
 {
@@ -28,25 +27,18 @@ class AbstractEngine
     AbstractEngine& operator=(AbstractEngine&&) = default;
 
     /**
-     * @warning Stores a reference to target. Make sure the target's lifetime is longer than the engine's.
-     */
-    void addTarget(const BuildTarget& target)
-    {
-        targets_.emplace_back(target);
-    }
-
-    /**
      * @brief Builds the entire project.
      *
      * Performs building the entire project. All targets must be given beforehand via addTarget().
+     *
+     * @param targets Collection of BuildTarget to build.
      */
-    virtual void build() = 0;
+    virtual void build(std::span<const BuildTarget> targets) = 0;
 
   protected:
     std::unique_ptr<AbstractCompiler> getCompiler();
 
   private:
-    std::vector<std::reference_wrapper<const BuildTarget>> targets_;
     std::unique_ptr<AbstractCompiler> compiler_;
 };
 } // namespace buildengine
