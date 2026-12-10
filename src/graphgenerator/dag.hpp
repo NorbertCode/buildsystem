@@ -1,5 +1,6 @@
 #pragma once
 #include "misc/build_target_type.hpp"
+#include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <string>
@@ -9,7 +10,7 @@
 namespace graphgenerator
 {
 
-using NodeId = std::uint32_t;
+using NodeId = std::size_t;
 
 enum class SortAlgorithm : std::uint8_t;
 
