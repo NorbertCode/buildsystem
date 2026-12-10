@@ -43,6 +43,8 @@ class AbstractEngine
     virtual void build() = 0;
 
   protected:
+    std::unique_ptr<AbstractCompiler> getCompiler();
+
   private:
     std::vector<std::reference_wrapper<const BuildTarget>> targets_;
     std::unique_ptr<AbstractCompiler> compiler_;
