@@ -17,6 +17,7 @@ add_executable(
     buildengine/test_build_target.cpp
     graphgenerator/test_dag.cpp
     graphgenerator/test_topological_sort.cpp
+    buildengine/compiler/test_gcc_compiler.cpp
 )
 
 target_link_libraries(

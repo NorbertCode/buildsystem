@@ -125,6 +125,8 @@ jobs:
           mkdir -p coverage
           gcovr --root . \
             --filter src/ \
+            --exclude-throw-branches \
+            --exclude-unreachable-branches \
             --print-summary \
             --html-details coverage/index.html
 
