@@ -1,5 +1,6 @@
 #pragma once
 #include "misc/build_target_type.hpp"
+#include <cstdint>
 #include <filesystem>
 #include <string>
 #include <unordered_map>
@@ -8,7 +9,7 @@
 namespace graphgenerator
 {
 
-using NodeId = u_int32_t;
+using NodeId = std::uint32_t;
 
 enum class SortAlgorithm : std::uint8_t;
 
@@ -31,9 +32,9 @@ class DAG
     void addNode(std::string const& target_name);
     void addDependency(std::string const& prerequisite_name, std::string const& dependent_name);
 
-    int getNodeInDegree(NodeId target_index) const;
-    std::vector<NodeId> const& getNodeDependents(NodeId target_index) const;
-    size_t getNodeCount() const;
+    [[nodiscard]] int getNodeInDegree(NodeId target_index) const;
+    [[nodiscard]] std::vector<NodeId> const& getNodeDependents(NodeId target_index) const;
+    [[nodiscard]] size_t getNodeCount() const;
 
   private:
     std::vector<std::vector<NodeId>> dependents_;
