@@ -64,7 +64,7 @@ void expectValidTopologicalOrder(DAG const& graph, std::vector<NodeId> const& or
 TEST(TopologicalSortTest, sortNodes_InvalidSortAlgorithm)
 {
     DAG const graph;
-    auto const invalid_alg = static_cast<SortAlgorithm>(37);
+    auto const invalid_alg = static_cast<SortAlgorithm>(37); // NOLINT
 
     EXPECT_THROW((void)sortNodes(graph, invalid_alg), std::invalid_argument);
 }
@@ -194,7 +194,7 @@ TEST(TopologicalSortTest, SortNodes_DispatchesKahnAlgorithm)
 TEST(TopologicalSortTest, SortNodes_UnknownAlgorithm_ThrowsInvalidArgument)
 {
     DAG const graph;
-    auto const invalid_algorithm = static_cast<SortAlgorithm>(255);
+    auto const invalid_algorithm = static_cast<SortAlgorithm>(255); // NOLINT
 
     EXPECT_THROW((void)graphgenerator::sortNodes(graph, invalid_algorithm), std::invalid_argument);
 }
