@@ -1,9 +1,11 @@
 #pragma once
 #include "build_target.hpp"
 #include <filesystem>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace buildengine
 {
@@ -44,11 +46,14 @@ class AbstractCompiler
      * @param source_file The source file to compile. This should (but does not have to) be one of the source files from
      *                    the target. Using a different file is most often not intended, but will result in it being
      *                    compiled with all the options, includes, etc. of the target.
+     * @param object_file Path of the output `.o` file.
      * @param target The target, from which all information about the source file should be taken from: includes,
      *               dependencies, flags, etc.
+     * @return Vector of arguments for the compiler commmand, with the first one being the name of the compiler.
      */
-    [[nodiscard]] virtual std::string generateCompileCommand(const std::filesystem::path& source_file,
-                                                             const BuildTarget& target) const = 0;
+    [[nodiscard]] virtual std::vector<std::string> generateCompileCommand(const std::filesystem::path& source_file,
+                                                                          const std::filesystem::path& object_file,
+                                                                          const BuildTarget& target) const = 0;
 
     /**
      * @brief Generates a linker command for the given target.
@@ -56,13 +61,20 @@ class AbstractCompiler
      * Generates linking commands like `g++ main.o lib.o -o main`. Must be compiled beforehand using
      * generateCompileCommand().
      *
-     * @param target The target to be linked. Will use source files (and other data) from this target.
+     * @param object_files Paths of files, which will be linked into output_file.
+     * @param output_file Path of the output linked file.
+     * @param target The target to be linked.
+     * @return Vector of arguments for the compiler link commmand, with the first one being the name of the compiler.
      */
-    [[nodiscard]] virtual std::string generateLinkCommand(const BuildTarget& target) const = 0;
+    [[nodiscard]] virtual std::vector<std::string> generateLinkCommand(
+        std::span<const std::filesystem::path> object_files, const std::filesystem::path& output_file,
+        const BuildTarget& target) const = 0;
 
   protected:
-    [[nodiscard]]
-    const CompilerConfig& getConfig() const;
+    [[nodiscard]] const CompilerConfig& getConfig() const
+    {
+        return config_;
+    };
 
   private:
     CompilerConfig config_;
