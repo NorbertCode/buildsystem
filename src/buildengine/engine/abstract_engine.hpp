@@ -1,12 +1,17 @@
 #pragma once
 #include "build_target.hpp"
 #include "compiler/abstract_compiler.hpp"
+#include <filesystem>
 #include <memory>
 #include <span>
 #include <utility>
 
 namespace buildengine
 {
+struct EngineConfig
+{
+    std::filesystem::path build_path;
+};
 /**
  * @brief Abstraction of the engine building the project.
  *
@@ -17,7 +22,10 @@ namespace buildengine
 class AbstractEngine
 {
   public:
-    AbstractEngine(std::unique_ptr<AbstractCompiler> compiler) : compiler_(std::move(compiler)) {}
+    AbstractEngine(EngineConfig config, std::unique_ptr<AbstractCompiler> compiler)
+        : config_(std::move(config)), compiler_(std::move(compiler))
+    {
+    }
     virtual ~AbstractEngine() = default;
 
     AbstractEngine(const AbstractEngine&) = delete;
@@ -36,9 +44,11 @@ class AbstractEngine
     virtual void build(std::span<const BuildTarget> targets) = 0;
 
   protected:
+    const EngineConfig& getConfig();
     std::unique_ptr<AbstractCompiler> getCompiler();
 
   private:
+    EngineConfig config_;
     std::unique_ptr<AbstractCompiler> compiler_;
 };
 } // namespace buildengine
