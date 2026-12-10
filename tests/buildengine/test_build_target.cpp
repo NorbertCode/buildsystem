@@ -147,6 +147,24 @@ TEST(BuildTargetTest, getSourcesRecursively_DiamondStructure_ReturnsUniqueSource
     EXPECT_TRUE(checkContainsSource(all_sources, "lib3.cpp"));
 }
 
+TEST(BuildTargetTest, getSourcesRecursively_CyclicDependencies_ReturnsUniqueSources)
+{
+    std::vector<std::filesystem::path> sources1 = {"main.cpp"};
+    std::vector<std::filesystem::path> sources2 = {"lib1.cpp"};
+
+    buildengine::BuildTarget target1("target1", buildengine::BuildTargetType::Executable, sources1, {}, {}, {}, {});
+    buildengine::BuildTarget target2("target2", buildengine::BuildTargetType::Library, sources2, {}, {}, {}, {});
+
+    target1.addDependency(target2);
+    target2.addDependency(target1); // Create a cyclic dependency
+
+    auto all_sources = target1.getSourcesRecursively();
+
+    ASSERT_EQ(all_sources.size(), 2);
+    EXPECT_TRUE(checkContainsSource(all_sources, "main.cpp"));
+    EXPECT_TRUE(checkContainsSource(all_sources, "lib1.cpp"));
+}
+
 TEST(BuildTargetTest, getSourcesRecursively_EmptyStructure_ReturnsEmptyVector)
 {
     buildengine::BuildTarget target("target", buildengine::BuildTargetType::Executable, {}, {}, {}, {}, {});
@@ -234,6 +252,24 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_DiamondStructure_ReturnsUniq
     EXPECT_NE(std::find(all_libraries.begin(), all_libraries.end(), "lib2"), all_libraries.end());
     EXPECT_NE(std::find(all_libraries.begin(), all_libraries.end(), "lib3"), all_libraries.end());
     EXPECT_NE(std::find(all_libraries.begin(), all_libraries.end(), "lib4"), all_libraries.end());
+}
+
+TEST(BuildTargetTest, getSystemLibrariesRecursively_CyclicDependencies_ReturnsUniqueLibraries)
+{
+    std::vector<std::string> libraries1 = {"lib1"};
+    std::vector<std::string> libraries2 = {"lib2"};
+
+    buildengine::BuildTarget target1("target1", buildengine::BuildTargetType::Executable, {}, {}, libraries1, {}, {});
+    buildengine::BuildTarget target2("target2", buildengine::BuildTargetType::Library, {}, {}, libraries2, {}, {});
+
+    target1.addDependency(target2);
+    target2.addDependency(target1); // Create a cyclic dependency
+
+    auto all_libraries = target1.getSystemLibrariesRecursively();
+
+    ASSERT_EQ(all_libraries.size(), 2);
+    EXPECT_NE(std::find(all_libraries.begin(), all_libraries.end(), "lib1"), all_libraries.end());
+    EXPECT_NE(std::find(all_libraries.begin(), all_libraries.end(), "lib2"), all_libraries.end());
 }
 
 TEST(BuildTargetTest, getSystemLibrariesRecursively_EmptyStructure_ReturnsEmptyVector)
