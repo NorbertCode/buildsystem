@@ -4,6 +4,10 @@ add_library(
     compiler/gcc_compiler.cpp
 )
 
-target_link_libraries(buildengine PRIVATE warnings sanitizers coverage)
+target_link_libraries(buildengine
+PUBLIC common
+PRIVATE warnings sanitizers coverage)
 
-target_include_directories(buildengine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(buildengine PUBLIC 
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
