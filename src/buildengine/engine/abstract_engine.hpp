@@ -44,8 +44,15 @@ class AbstractEngine
     virtual void build(std::span<const BuildTarget> targets) = 0;
 
   protected:
-    [[nodiscard]] const EngineConfig& getConfig() const;
-    [[nodiscard]] std::unique_ptr<AbstractCompiler> getCompiler() const;
+    [[nodiscard]] const EngineConfig& getConfig() const
+    {
+        return config_;
+    }
+
+    [[nodiscard]] const AbstractCompiler& getCompiler()
+    {
+        return *compiler_;
+    }
 
   private:
     EngineConfig config_;
