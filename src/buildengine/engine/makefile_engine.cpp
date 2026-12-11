@@ -1,0 +1,89 @@
+#include "makefile_engine.hpp"
+#include "build_target.hpp"
+#include "compiler/abstract_compiler.hpp"
+#include "engine/abstract_engine.hpp"
+#include <filesystem>
+#include <memory>
+#include <ostream>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace buildengine
+{
+MakefileEngine::MakefileEngine(EngineConfig config, std::unique_ptr<AbstractCompiler> compiler,
+                               std::ostream& output_stream)
+    : AbstractEngine(std::move(config), std::move(compiler)), output_stream_(output_stream)
+{
+}
+
+void MakefileEngine::build(std::span<const BuildTarget> targets)
+{
+    for (const auto& target : targets)
+    {
+        for (const auto& source_file : target.getSources())
+        {
+            const std::filesystem::path object_file = objectFileFromSource(source_file);
+            const auto command =
+                joinStrings(getCompiler().generateCompileCommand(source_file, object_file, target), " ");
+
+            output_stream_.get() << object_file.native() << ": " << source_file.native() << "\n";
+            output_stream_.get() << "\t" << command << "\n\n";
+        }
+
+        if (target.getType() == BuildTargetType::Executable)
+        {
+            std::vector<std::filesystem::path> object_files;
+
+            for (const auto& source_file : target.getSourcesRecursively())
+            {
+                object_files.push_back(objectFileFromSource(source_file));
+            }
+
+            const auto target_path = getConfig().build_path / target.getName();
+
+            output_stream_.get() << target_path.native() << ":";
+
+            for (const auto& object_file : object_files)
+            {
+                output_stream_.get() << " " << object_file.native();
+            }
+
+            auto command = joinStrings(getCompiler().generateLinkCommand(object_files, target_path, target), " ");
+
+            output_stream_.get() << "\n\t" << command << "\n\n";
+        }
+    }
+}
+
+std::string MakefileEngine::joinStrings(std::span<const std::string> strings, std::string_view separator)
+{
+    size_t string_size = 0;
+    for (const auto& str : strings)
+    {
+        string_size = str.size();
+    }
+
+    std::string output;
+    output.reserve(string_size);
+
+    output += strings[0];
+    for (size_t i = 1; i < strings.size(); ++i)
+    {
+        output += separator;
+        output += strings[i];
+    }
+
+    return output;
+}
+
+std::filesystem::path MakefileEngine::objectFileFromSource(const std::filesystem::path& source_file) const
+{
+    std::filesystem::path object_file = getConfig().build_path / source_file.filename();
+    object_file.replace_extension(".o");
+
+    return object_file;
+}
+} // namespace buildengine
