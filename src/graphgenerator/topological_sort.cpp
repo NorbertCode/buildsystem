@@ -1,13 +1,14 @@
 #include "topological_sort.hpp"
-#include "dag.hpp"
+#include "dependency_graph.hpp"
 #include <cstddef>
 #include <queue>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace graphgenerator
 {
-std::vector<NodeId> sortNodes(DAG const& graph, SortAlgorithm algorithm)
+SortResult sortNodes(DependencyGraph const& graph, SortAlgorithm algorithm)
 {
     switch (algorithm)
     {
@@ -19,7 +20,7 @@ std::vector<NodeId> sortNodes(DAG const& graph, SortAlgorithm algorithm)
     throw std::invalid_argument("Unknown topological sort algorithm");
 }
 
-std::vector<NodeId> kahnSort(DAG const& graph)
+SortResult kahnSort(DependencyGraph const& graph)
 {
     std::size_t const node_count = graph.getNodeCount();
 
@@ -56,10 +57,10 @@ std::vector<NodeId> kahnSort(DAG const& graph)
 
     if (sorted_nodes.size() != node_count)
     {
-        throw std::runtime_error("Circular dependency detected");
+        return SortResult{.sorted_nodes = std::move(sorted_nodes), .has_cycle = true};
     }
 
-    return sorted_nodes;
+    return SortResult{.sorted_nodes = std::move(sorted_nodes)};
 }
 
 } // namespace graphgenerator

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "dag.hpp"
+#include "dependency_graph.hpp"
 #include <cstdint>
 #include <vector>
 
@@ -12,8 +12,14 @@ enum class SortAlgorithm : std::uint8_t
     // Can add more if needed.
 };
 
-[[nodiscard]] std::vector<NodeId> kahnSort(DAG const& graph);
+struct SortResult
+{
+    std::vector<NodeId> sorted_nodes;
+    bool has_cycle = false;
+};
 
-[[nodiscard]] std::vector<NodeId> sortNodes(DAG const& graph, SortAlgorithm algorithm = SortAlgorithm::Kahn);
+[[nodiscard]] SortResult kahnSort(DependencyGraph const& graph);
+
+[[nodiscard]] SortResult sortNodes(DependencyGraph const& graph, SortAlgorithm algorithm = SortAlgorithm::Kahn);
 
 } // namespace graphgenerator

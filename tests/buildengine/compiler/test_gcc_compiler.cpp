@@ -1,3 +1,4 @@
+#include "build_target.hpp"
 #include "compiler/gcc_compiler.hpp"
 #include <gtest/gtest.h>
 
@@ -6,7 +7,7 @@ const buildengine::CompilerConfig example_config{"c++17"};
 TEST(GccCompilerTest, generateCompileCommand_NoFlagsNoIncludes_ReturnsCorrectCommand)
 {
     buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", buildengine::BuildTargetType::Executable, {}, {}, {}, {}, {});
+    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {}, {}, {});
 
     std::filesystem::path source_file = "main.cpp";
     std::filesystem::path object_file = "main.o";
@@ -25,8 +26,8 @@ TEST(GccCompilerTest, generateCompileCommand_NoFlagsNoIncludes_ReturnsCorrectCom
 TEST(GccCompilerTest, generateCompileCommand_WithCompileFlags_ReturnsCommandWithFlags)
 {
     buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", buildengine::BuildTargetType::Executable, {}, {}, {},
-                                    {"-Wall", "-Wextra"}, {});
+    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {}, {"-Wall", "-Wextra"},
+                                    {});
 
     std::filesystem::path source_file = "main.cpp";
     std::filesystem::path object_file = "main.o";
@@ -47,8 +48,7 @@ TEST(GccCompilerTest, generateCompileCommand_WithCompileFlags_ReturnsCommandWith
 TEST(GccCompilerTest, generateCompileCommand_WithIncludes_ReturnsCommandWithIncludes)
 {
     buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", buildengine::BuildTargetType::Executable, {}, {"include"}, {}, {},
-                                    {});
+    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {"include"}, {}, {}, {});
 
     std::filesystem::path source_file = "main.cpp";
     std::filesystem::path object_file = "main.o";
@@ -68,7 +68,7 @@ TEST(GccCompilerTest, generateCompileCommand_WithIncludes_ReturnsCommandWithIncl
 TEST(GccCompilerTest, generateCompileCommand_WithCompileFlagsAndIncludes_ReturnsCommandWithFlagsAndIncludes)
 {
     buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", buildengine::BuildTargetType::Executable, {}, {"include"}, {},
+    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {"include"}, {},
                                     {"-Wall", "-Wextra"}, {});
 
     std::filesystem::path source_file = "main.cpp";
@@ -91,7 +91,7 @@ TEST(GccCompilerTest, generateCompileCommand_WithCompileFlagsAndIncludes_Returns
 TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsNoLibraries_ReturnsCorrectCommand)
 {
     buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", buildengine::BuildTargetType::Executable, {}, {}, {}, {}, {});
+    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {}, {}, {});
 
     std::vector<std::filesystem::path> object_files = {"main.o", "utils.o"};
     std::filesystem::path output_file = "output_executable";
@@ -109,7 +109,7 @@ TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsNoLibraries_ReturnsCorrectC
 TEST(GccCompilerTest, generateLinkCommand_WithLinkFlagsNoLibraries_ReturnsCommandWithFlags)
 {
     buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", buildengine::BuildTargetType::Executable, {}, {}, {}, {},
+    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {}, {},
                                     {"-fsanitize=address"});
 
     std::vector<std::filesystem::path> object_files = {"main.o", "utils.o"};
@@ -129,8 +129,7 @@ TEST(GccCompilerTest, generateLinkCommand_WithLinkFlagsNoLibraries_ReturnsComman
 TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsWithLibraries_ReturnsCommandWithLibraries)
 {
     buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", buildengine::BuildTargetType::Executable, {}, {}, {"pthread"}, {},
-                                    {});
+    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {"pthread"}, {}, {});
 
     std::vector<std::filesystem::path> object_files = {"main.o", "utils.o"};
     std::filesystem::path output_file = "output";
@@ -150,10 +149,8 @@ TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsWithNestedLibraries_Returns
 {
     buildengine::GccCompiler compiler(example_config);
 
-    buildengine::BuildTarget target("test_target", buildengine::BuildTargetType::Executable, {}, {}, {"ncurses"}, {},
-                                    {});
-    buildengine::BuildTarget dependency("test_dependency", buildengine::BuildTargetType::Library, {}, {}, {"pthread"},
-                                        {}, {});
+    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {"ncurses"}, {}, {});
+    buildengine::BuildTarget dependency("test_dependency", common::TargetType::Library, {}, {}, {"pthread"}, {}, {});
 
     target.addDependency(dependency);
 
@@ -176,11 +173,9 @@ TEST(GccCompilerTest, generateLinkCommand_DeeplyNestedLibraries_LibraryOrderIsFr
 {
     buildengine::GccCompiler compiler(example_config);
 
-    buildengine::BuildTarget target("test_target", buildengine::BuildTargetType::Executable, {}, {}, {"A"}, {}, {});
-    buildengine::BuildTarget dependency1("test_dependency1", buildengine::BuildTargetType::Library, {}, {}, {"B"}, {},
-                                         {});
-    buildengine::BuildTarget dependency2("test_dependency2", buildengine::BuildTargetType::Library, {}, {}, {"C"}, {},
-                                         {});
+    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {"A"}, {}, {});
+    buildengine::BuildTarget dependency1("test_dependency1", common::TargetType::Library, {}, {}, {"B"}, {}, {});
+    buildengine::BuildTarget dependency2("test_dependency2", common::TargetType::Library, {}, {}, {"C"}, {}, {});
 
     dependency1.addDependency(dependency2);
     target.addDependency(dependency1);
@@ -204,7 +199,7 @@ TEST(GccCompilerTest, generateLinkCommand_DeeplyNestedLibraries_LibraryOrderIsFr
 TEST(GccCompilerTest, generateLinkCommand_WithLinkFlagsWithLibraries_ReturnsCommandWithFlagsAndLibraries)
 {
     buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", buildengine::BuildTargetType::Executable, {}, {}, {"pthread"}, {},
+    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {"pthread"}, {},
                                     {"-fsanitize=address"});
 
     std::vector<std::filesystem::path> object_files = {"main.o", "utils.o"};

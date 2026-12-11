@@ -1,9 +1,11 @@
 #pragma once
-#include "misc/build_target_type.hpp"
+#include "target_type.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <span>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -17,7 +19,7 @@ enum class SortAlgorithm : std::uint8_t;
 struct TargetNode
 {
     std::string name;
-    buildengine::BuildTargetType type;
+    common::TargetType type;
     std::vector<std::filesystem::path> sources;
     std::vector<std::filesystem::path> includes;
     std::vector<std::string> system_libraries;
@@ -25,21 +27,19 @@ struct TargetNode
     std::vector<std::string> link_flags;
 };
 
-class DAG
+class DependencyGraph
 {
   public:
-    DAG() = default;
-
-    void addNode(std::string const& target_name);
-    void addDependency(std::string const& prerequisite_name, std::string const& dependent_name);
+    void addNode(std::string_view target_name);
+    void addDependency(std::string_view prerequisite_name, std::string_view dependent_name);
 
     [[nodiscard]] int getNodeInDegree(NodeId target_index) const;
-    [[nodiscard]] std::vector<NodeId> const& getNodeDependents(NodeId target_index) const;
+    [[nodiscard]] std::span<const NodeId> getNodeDependents(NodeId target_index) const;
     [[nodiscard]] size_t getNodeCount() const;
 
   private:
     std::vector<std::vector<NodeId>> dependents_;
-    std::unordered_map<std::string, NodeId> name_to_index_;
+    std::unordered_map<std::string_view, NodeId> name_to_index_;
     std::vector<int> in_degrees_;
 };
 

@@ -1,10 +1,10 @@
-#include "dag.hpp"
+#include "dependency_graph.hpp"
 #include <cstddef>
 #include <vector>
 
 namespace graphgenerator
 {
-void DAG::addNode(std::string const& target_name)
+void DependencyGraph::addNode(std::string_view target_name)
 {
     if (name_to_index_.contains(target_name))
     {
@@ -16,7 +16,7 @@ void DAG::addNode(std::string const& target_name)
     dependents_.emplace_back();
 }
 
-void DAG::addDependency(std::string const& prerequisite_name, std::string const& dependent_name)
+void DependencyGraph::addDependency(std::string_view prerequisite_name, std::string_view dependent_name)
 {
     if (prerequisite_name == dependent_name)
     {
@@ -31,29 +31,27 @@ void DAG::addDependency(std::string const& prerequisite_name, std::string const&
         return;
     }
 
-    for (auto const dependent : dependents_[p_iterator->second])
+    auto& node_dependents = dependents_[p_iterator->second];
+    if (std::ranges::find(node_dependents, d_iterator->second) != node_dependents.end())
     {
-        if (dependent == d_iterator->second)
-        {
-            return;
-        }
+        return;
     }
 
     dependents_[p_iterator->second].push_back(d_iterator->second);
     ++in_degrees_[d_iterator->second];
 }
 
-int DAG::getNodeInDegree(NodeId target_index) const
+int DependencyGraph::getNodeInDegree(NodeId target_index) const
 {
     return in_degrees_[target_index];
 }
 
-std::vector<NodeId> const& DAG::getNodeDependents(NodeId target_index) const
+std::span<const NodeId> DependencyGraph::getNodeDependents(NodeId target_index) const
 {
     return dependents_[target_index];
 }
 
-size_t DAG::getNodeCount() const
+size_t DependencyGraph::getNodeCount() const
 {
     return in_degrees_.size();
 }

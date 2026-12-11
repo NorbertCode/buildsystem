@@ -1,5 +1,5 @@
 #pragma once
-#include "misc/build_target_type.hpp"
+#include "target_type.hpp"
 #include <filesystem>
 #include <functional>
 #include <span>
@@ -30,14 +30,14 @@ class BuildTarget
      * @param compile_flags Compilation flags (for example: "-Wall")
      * @param link_flags Linking flags
      */
-    BuildTarget(std::string name, BuildTargetType type, std::vector<std::filesystem::path> sources,
+    BuildTarget(std::string name, common::TargetType type, std::vector<std::filesystem::path> sources,
                 std::vector<std::filesystem::path> includes, std::vector<std::string> system_libraries,
                 std::vector<std::string> compile_flags, std::vector<std::string> link_flags);
 
     /// @name Getters
     /// @{
     [[nodiscard]] std::string_view getName() const;
-    [[nodiscard]] BuildTargetType getType() const;
+    [[nodiscard]] common::TargetType getType() const;
 
     [[nodiscard]] std::span<const std::filesystem::path> getSources() const;
     [[nodiscard]] std::span<const std::filesystem::path> getIncludes() const;
@@ -77,7 +77,7 @@ class BuildTarget
 
   private:
     std::string name_;
-    BuildTargetType type_;
+    common::TargetType type_;
 
     std::vector<std::filesystem::path> sources_;
     std::vector<std::filesystem::path> includes_;

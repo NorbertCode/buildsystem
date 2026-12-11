@@ -1,4 +1,4 @@
-#include "dag.hpp"
+#include "dependency_graph.hpp"
 #include "topological_sort.hpp"
 #include <gtest/gtest.h>
 #include <stdexcept>
@@ -8,7 +8,7 @@
 namespace
 {
 
-using graphgenerator::DAG;
+using graphgenerator::DependencyGraph;
 using graphgenerator::NodeId;
 using graphgenerator::SortAlgorithm;
 
@@ -36,7 +36,7 @@ std::vector<std::size_t> mapNodePositions(std::size_t node_count, std::vector<No
     return position;
 }
 
-void expectDependentsAfter(DAG const& graph, NodeId prerequisite, std::vector<std::size_t> const& position)
+void expectDependentsAfter(DependencyGraph const& graph, NodeId prerequisite, std::vector<std::size_t> const& position)
 {
     for (NodeId const dependent : graph.getNodeDependents(prerequisite))
     {
@@ -44,7 +44,7 @@ void expectDependentsAfter(DAG const& graph, NodeId prerequisite, std::vector<st
     }
 }
 
-void expectValidTopologicalOrder(DAG const& graph, std::vector<NodeId> const& order)
+void expectValidTopologicalOrder(DependencyGraph const& graph, std::vector<NodeId> const& order)
 {
     std::size_t const node_count = graph.getNodeCount();
     ASSERT_EQ(order.size(), node_count);
@@ -63,36 +63,37 @@ void expectValidTopologicalOrder(DAG const& graph, std::vector<NodeId> const& or
 
 TEST(TopologicalSortTest, sortNodes_InvalidSortAlgorithm)
 {
-    DAG const graph;
+    DependencyGraph const graph;
     auto const invalid_alg = static_cast<SortAlgorithm>(37); // NOLINT
 
     EXPECT_THROW((void)sortNodes(graph, invalid_alg), std::invalid_argument);
 }
 
-TEST(TopologicalSortTest, EmptyGraph_ReturnsEmptyOrder)
+TEST(TopologicalSortTest, kahnSort_EmptyGraph_ReturnsEmptyOrder)
 {
-    DAG const graph;
+    DependencyGraph const graph;
 
-    std::vector<NodeId> const result = graphgenerator::kahnSort(graph);
+    graphgenerator::SortResult const result = graphgenerator::kahnSort(graph);
 
-    EXPECT_TRUE(result.empty());
+    EXPECT_TRUE(result.sorted_nodes.empty());
 }
 
-TEST(TopologicalSortTest, DisconnectedNodes_ReturnsAllNodes)
+TEST(TopologicalSortTest, kahnSort_DisconnectedNodes_ReturnsAllNodes)
 {
-    DAG graph;
+    DependencyGraph graph;
     graph.addNode("a.cpp");
     graph.addNode("b.cpp");
     graph.addNode("c.cpp");
 
-    std::vector<NodeId> const result = graphgenerator::kahnSort(graph);
+    graphgenerator::SortResult const result = graphgenerator::kahnSort(graph);
 
-    expectValidTopologicalOrder(graph, result);
+    EXPECT_FALSE(result.has_cycle);
+    expectValidTopologicalOrder(graph, result.sorted_nodes);
 }
 
-TEST(TopologicalSortTest, LinearChain_ReturnStrictDependencyOrder)
+TEST(TopologicalSortTest, kahnSort_LinearChain_ReturnStrictDependencyOrder)
 {
-    DAG graph;
+    DependencyGraph graph;
     graph.addNode("base.cpp");   // NodeId = 0
     graph.addNode("middle.cpp"); // NodeId = 1
     graph.addNode("app.cpp");    // NodeId = 2
@@ -100,14 +101,15 @@ TEST(TopologicalSortTest, LinearChain_ReturnStrictDependencyOrder)
     graph.addDependency("base.cpp", "middle.cpp");
     graph.addDependency("middle.cpp", "app.cpp");
 
-    std::vector<NodeId> const result = graphgenerator::kahnSort(graph);
+    graphgenerator::SortResult const result = graphgenerator::kahnSort(graph);
 
-    EXPECT_EQ(result, (std::vector<NodeId>{0, 1, 2}));
+    EXPECT_FALSE(result.has_cycle);
+    EXPECT_EQ(result.sorted_nodes, (std::vector<NodeId>{0, 1, 2}));
 }
 
-TEST(TopologicalSortTest, DiamondGraph_RespectsAllDependencies)
+TEST(TopologicalSortTest, kahnSort_DiamondGraph_RespectsAllDependencies)
 {
-    DAG graph;
+    DependencyGraph graph;
     graph.addNode("base.cpp");    // NodeId = 0
     graph.addNode("middle1.cpp"); // NodeId = 1
     graph.addNode("middle2.cpp"); // NodeId = 2
@@ -118,16 +120,17 @@ TEST(TopologicalSortTest, DiamondGraph_RespectsAllDependencies)
     graph.addDependency("middle1.cpp", "app.cpp");
     graph.addDependency("middle2.cpp", "app.cpp");
 
-    std::vector<NodeId> const result = graphgenerator::kahnSort(graph);
+    graphgenerator::SortResult const result = graphgenerator::kahnSort(graph);
 
-    expectValidTopologicalOrder(graph, result);
-    EXPECT_EQ(result.front(), 0);
-    EXPECT_EQ(result.back(), 3);
+    EXPECT_FALSE(result.has_cycle);
+    expectValidTopologicalOrder(graph, result.sorted_nodes);
+    EXPECT_EQ(result.sorted_nodes.front(), 0);
+    EXPECT_EQ(result.sorted_nodes.back(), 3);
 }
 
-TEST(TopologicalSortTest, MultipleRootsAndSharedDependencies_ReturnsValidOrder)
+TEST(TopologicalSortTest, kahnSort_MultipleRootsAndSharedDependencies_ReturnsValidOrder)
 {
-    DAG graph;
+    DependencyGraph graph;
     graph.addNode("t0"); // NodeId = 0
     graph.addNode("t1"); // NodeId = 1
     graph.addNode("t2"); // NodeId = 2
@@ -142,26 +145,29 @@ TEST(TopologicalSortTest, MultipleRootsAndSharedDependencies_ReturnsValidOrder)
     graph.addDependency("t2", "t4");
     graph.addDependency("t3", "t4");
 
-    std::vector<NodeId> const result = graphgenerator::kahnSort(graph);
+    graphgenerator::SortResult const result = graphgenerator::kahnSort(graph);
 
-    expectValidTopologicalOrder(graph, result);
+    EXPECT_FALSE(result.has_cycle);
+    expectValidTopologicalOrder(graph, result.sorted_nodes);
 }
 
-TEST(TopologicalSortTest, TwoNodeCycle_ThrowsRuntimeError)
+TEST(TopologicalSortTest, kahnSort_TwoNodeCycle_HasCycleSetToTrue)
 {
-    DAG graph;
+    DependencyGraph graph;
     graph.addNode("t0");
     graph.addNode("t1");
 
     graph.addDependency("t0", "t1");
     graph.addDependency("t1", "t0");
 
-    EXPECT_THROW((void)graphgenerator::kahnSort(graph), std::runtime_error);
+    graphgenerator::SortResult const result = graphgenerator::kahnSort(graph);
+
+    EXPECT_TRUE(result.has_cycle);
 }
 
-TEST(TopologicalSortTest, CycleInDisconnectedSubgraph_ThrowsRuntimeError)
+TEST(TopologicalSortTest, kahnSort_CycleInDisconnectedSubgraph_HasCycleSetToTrue)
 {
-    DAG graph;
+    DependencyGraph graph;
     graph.addNode("t0");
     graph.addNode("t1");
 
@@ -175,25 +181,28 @@ TEST(TopologicalSortTest, CycleInDisconnectedSubgraph_ThrowsRuntimeError)
     graph.addDependency("f1", "f2");
     graph.addDependency("f2", "f0");
 
-    EXPECT_THROW((void)graphgenerator::kahnSort(graph), std::runtime_error);
+    graphgenerator::SortResult const result = graphgenerator::kahnSort(graph);
+
+    EXPECT_TRUE(result.has_cycle);
 }
 
-TEST(TopologicalSortTest, SortNodes_DispatchesKahnAlgorithm)
+TEST(TopologicalSortTest, sortNodes_DispatchesKahnAlgorithm)
 {
-    DAG graph;
+    DependencyGraph graph;
     graph.addNode("t0"); // NodeId = 0
     graph.addNode("t1"); // NodeId = 1
 
     graph.addDependency("t0", "t1");
 
-    std::vector<NodeId> const result = graphgenerator::sortNodes(graph, SortAlgorithm::Kahn);
+    graphgenerator::SortResult const result = graphgenerator::sortNodes(graph, SortAlgorithm::Kahn);
 
-    EXPECT_EQ(result, (std::vector<NodeId>{0, 1}));
+    EXPECT_FALSE(result.has_cycle);
+    EXPECT_EQ(result.sorted_nodes, (std::vector<NodeId>{0, 1}));
 }
 
-TEST(TopologicalSortTest, SortNodes_UnknownAlgorithm_ThrowsInvalidArgument)
+TEST(TopologicalSortTest, sortNodes_UnknownAlgorithm_ThrowsInvalidArgument)
 {
-    DAG const graph;
+    DependencyGraph const graph;
     auto const invalid_algorithm = static_cast<SortAlgorithm>(255); // NOLINT
 
     EXPECT_THROW((void)graphgenerator::sortNodes(graph, invalid_algorithm), std::invalid_argument);

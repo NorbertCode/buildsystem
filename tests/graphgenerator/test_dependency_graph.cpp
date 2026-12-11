@@ -1,17 +1,18 @@
-#include "dag.hpp"
+#include "dependency_graph.hpp"
+#include <algorithm>
 #include <gtest/gtest.h>
 #include <vector>
 
-TEST(DAGTest, Initialization_GettersReturnCorrectValues)
+TEST(DependencyGraphTest, Initialization_GettersReturnCorrectValues)
 {
-    graphgenerator::DAG test_graph;
+    graphgenerator::DependencyGraph test_graph;
 
     EXPECT_EQ(test_graph.getNodeCount(), 0);
 }
 
-TEST(DAGTest, addNode_AddsNodesCorrectly)
+TEST(DependencyGraphTest, addNode_AddsNodesCorrectly)
 {
-    graphgenerator::DAG test_graph;
+    graphgenerator::DependencyGraph test_graph;
 
     test_graph.addNode("main");
 
@@ -19,9 +20,9 @@ TEST(DAGTest, addNode_AddsNodesCorrectly)
     EXPECT_EQ(test_graph.getNodeInDegree(0), 0);
 }
 
-TEST(DAGTest, addNode_DropsDuplicates)
+TEST(DependencyGraphTest, addNode_DropsDuplicates)
 {
-    graphgenerator::DAG test_graph;
+    graphgenerator::DependencyGraph test_graph;
 
     test_graph.addNode("main");
     test_graph.addNode("main");
@@ -30,9 +31,9 @@ TEST(DAGTest, addNode_DropsDuplicates)
     EXPECT_EQ(test_graph.getNodeInDegree(0), 0);
 }
 
-TEST(DAGTest, addDependency_AddsDependenciesCorrectly)
+TEST(DependencyGraphTest, addDependency_AddsDependenciesCorrectly)
 {
-    graphgenerator::DAG test_graph;
+    graphgenerator::DependencyGraph test_graph;
 
     test_graph.addNode("main");
     test_graph.addNode("util");
@@ -42,12 +43,12 @@ TEST(DAGTest, addDependency_AddsDependenciesCorrectly)
 
     EXPECT_EQ(test_graph.getNodeCount(), 2);
     EXPECT_EQ(test_graph.getNodeInDegree(0), 1);
-    EXPECT_EQ(test_graph.getNodeDependents(1), test_dep);
+    EXPECT_TRUE(std::ranges::equal(test_graph.getNodeDependents(0), test_dep));
 }
 
-TEST(DAGTest, addDependency_FailesIfNoNode)
+TEST(DependencyGraphTest, addDependency_FailesIfNoNode)
 {
-    graphgenerator::DAG test_graph;
+    graphgenerator::DependencyGraph test_graph;
 
     test_graph.addNode("main");
     test_graph.addNode("util");
@@ -58,12 +59,12 @@ TEST(DAGTest, addDependency_FailesIfNoNode)
 
     EXPECT_EQ(test_graph.getNodeCount(), 2);
     EXPECT_EQ(test_graph.getNodeInDegree(0), 0);
-    EXPECT_EQ(test_graph.getNodeDependents(1), test_dep);
+    EXPECT_TRUE(std::ranges::equal(test_graph.getNodeDependents(1), test_dep));
 }
 
-TEST(DAGTest, addDependency_DropsIfExists)
+TEST(DependencyGraphTest, addDependency_DropsIfExists)
 {
-    graphgenerator::DAG test_graph;
+    graphgenerator::DependencyGraph test_graph;
 
     test_graph.addNode("main");
     test_graph.addNode("util");
@@ -74,12 +75,12 @@ TEST(DAGTest, addDependency_DropsIfExists)
 
     EXPECT_EQ(test_graph.getNodeCount(), 2);
     EXPECT_EQ(test_graph.getNodeInDegree(0), 1);
-    EXPECT_EQ(test_graph.getNodeDependents(1), test_dep);
+    EXPECT_TRUE(std::ranges::equal(test_graph.getNodeDependents(1), test_dep));
 }
 
-TEST(DAGTest, addDependency_DropsIfSelfReference)
+TEST(DependencyGraphTest, addDependency_DropsIfSelfReference)
 {
-    graphgenerator::DAG test_graph;
+    graphgenerator::DependencyGraph test_graph;
 
     test_graph.addNode("main");
     test_graph.addNode("util");
@@ -90,5 +91,5 @@ TEST(DAGTest, addDependency_DropsIfSelfReference)
 
     EXPECT_EQ(test_graph.getNodeCount(), 2);
     EXPECT_EQ(test_graph.getNodeInDegree(0), 1);
-    EXPECT_EQ(test_graph.getNodeDependents(1), test_dep);
+    EXPECT_TRUE(std::ranges::equal(test_graph.getNodeDependents(1), test_dep));
 }

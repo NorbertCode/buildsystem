@@ -15,7 +15,7 @@ bool checkContainsSource(const std::vector<std::reference_wrapper<const std::fil
 TEST(BuildTargetTest, Initialization_GettersReturnCorrectValues)
 {
     std::string name = "test_target";
-    buildengine::BuildTargetType type = buildengine::BuildTargetType::Executable;
+    common::TargetType type = common::TargetType::Executable;
     std::vector<std::filesystem::path> sources = {"main.cpp", "utils.cpp"};
     std::vector<std::filesystem::path> includes = {"include"};
     std::vector<std::string> system_libraries = {"pthread"};
@@ -35,8 +35,8 @@ TEST(BuildTargetTest, Initialization_GettersReturnCorrectValues)
 
 TEST(BuildTargetTest, addDependency_FlatStructure_AddsDependenciesCorrectly)
 {
-    buildengine::BuildTarget target1("target1", buildengine::BuildTargetType::Executable, {}, {}, {}, {}, {});
-    buildengine::BuildTarget target2("target2", buildengine::BuildTargetType::Library, {}, {}, {}, {}, {});
+    buildengine::BuildTarget target1("target1", common::TargetType::Executable, {}, {}, {}, {}, {});
+    buildengine::BuildTarget target2("target2", common::TargetType::Library, {}, {}, {}, {}, {});
 
     target1.addDependency(target2);
 
@@ -48,9 +48,9 @@ TEST(BuildTargetTest, addDependency_FlatStructure_AddsDependenciesCorrectly)
 
 TEST(BuildTargetTest, addDependency_NestedStructure_AddsDependenciesCorrectly)
 {
-    buildengine::BuildTarget target1("target1", buildengine::BuildTargetType::Executable, {}, {}, {}, {}, {});
-    buildengine::BuildTarget target2("target2", buildengine::BuildTargetType::Library, {}, {}, {}, {}, {});
-    buildengine::BuildTarget target3("target3", buildengine::BuildTargetType::Library, {}, {}, {}, {}, {});
+    buildengine::BuildTarget target1("target1", common::TargetType::Executable, {}, {}, {}, {}, {});
+    buildengine::BuildTarget target2("target2", common::TargetType::Library, {}, {}, {}, {}, {});
+    buildengine::BuildTarget target3("target3", common::TargetType::Library, {}, {}, {}, {}, {});
 
     target1.addDependency(target2);
     target2.addDependency(target3);
@@ -69,8 +69,8 @@ TEST(BuildTargetTest, getSourcesRecursively_FlatStructure_ReturnsAllSources)
     std::vector<std::filesystem::path> sources1 = {"main.cpp", "utils.cpp"};
     std::vector<std::filesystem::path> sources2 = {"lib.cpp"};
 
-    buildengine::BuildTarget target1("target1", buildengine::BuildTargetType::Executable, sources1, {}, {}, {}, {});
-    buildengine::BuildTarget target2("target2", buildengine::BuildTargetType::Library, sources2, {}, {}, {}, {});
+    buildengine::BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
+    buildengine::BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});
 
     target1.addDependency(target2);
 
@@ -88,9 +88,9 @@ TEST(BuildTargetTest, getSourcesRecursively_NestedStructure_ReturnsAllSources)
     std::vector<std::filesystem::path> sources2 = {"lib1.cpp"};
     std::vector<std::filesystem::path> sources3 = {"lib2.cpp"};
 
-    buildengine::BuildTarget target1("target1", buildengine::BuildTargetType::Executable, sources1, {}, {}, {}, {});
-    buildengine::BuildTarget target2("target2", buildengine::BuildTargetType::Library, sources2, {}, {}, {}, {});
-    buildengine::BuildTarget target3("target3", buildengine::BuildTargetType::Library, sources3, {}, {}, {}, {});
+    buildengine::BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
+    buildengine::BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});
+    buildengine::BuildTarget target3("target3", common::TargetType::Library, sources3, {}, {}, {}, {});
 
     target1.addDependency(target2);
     target2.addDependency(target3);
@@ -108,8 +108,8 @@ TEST(BuildTargetTest, getSourcesRecursively_DuplicateSources_ReturnsUniqueSource
     std::vector<std::filesystem::path> sources1 = {"main.cpp", "utils.cpp"};
     std::vector<std::filesystem::path> sources2 = {"utils.cpp", "lib.cpp"};
 
-    buildengine::BuildTarget target1("target1", buildengine::BuildTargetType::Executable, sources1, {}, {}, {}, {});
-    buildengine::BuildTarget target2("target2", buildengine::BuildTargetType::Library, sources2, {}, {}, {}, {});
+    buildengine::BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
+    buildengine::BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});
 
     target1.addDependency(target2);
 
@@ -128,10 +128,10 @@ TEST(BuildTargetTest, getSourcesRecursively_DiamondStructure_ReturnsUniqueSource
     std::vector<std::filesystem::path> sources3 = {"lib2.cpp"};
     std::vector<std::filesystem::path> sources4 = {"lib3.cpp"};
 
-    buildengine::BuildTarget target1("target1", buildengine::BuildTargetType::Executable, sources1, {}, {}, {}, {});
-    buildengine::BuildTarget target2("target2", buildengine::BuildTargetType::Library, sources2, {}, {}, {}, {});
-    buildengine::BuildTarget target3("target3", buildengine::BuildTargetType::Library, sources3, {}, {}, {}, {});
-    buildengine::BuildTarget target4("target4", buildengine::BuildTargetType::Library, sources4, {}, {}, {}, {});
+    buildengine::BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
+    buildengine::BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});
+    buildengine::BuildTarget target3("target3", common::TargetType::Library, sources3, {}, {}, {}, {});
+    buildengine::BuildTarget target4("target4", common::TargetType::Library, sources4, {}, {}, {}, {});
 
     target1.addDependency(target2);
     target1.addDependency(target3);
@@ -149,7 +149,7 @@ TEST(BuildTargetTest, getSourcesRecursively_DiamondStructure_ReturnsUniqueSource
 
 TEST(BuildTargetTest, getSourcesRecursively_EmptyStructure_ReturnsEmptyVector)
 {
-    buildengine::BuildTarget target("target", buildengine::BuildTargetType::Executable, {}, {}, {}, {}, {});
+    buildengine::BuildTarget target("target", common::TargetType::Executable, {}, {}, {}, {}, {});
 
     auto all_sources = target.getSourcesRecursively();
     EXPECT_TRUE(all_sources.empty());
@@ -160,8 +160,8 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_FlatStructure_ReturnsAllLibr
     std::vector<std::string> libraries1 = {"lib1"};
     std::vector<std::string> libraries2 = {"lib2"};
 
-    buildengine::BuildTarget target1("target1", buildengine::BuildTargetType::Executable, {}, {}, libraries1, {}, {});
-    buildengine::BuildTarget target2("target2", buildengine::BuildTargetType::Library, {}, {}, libraries2, {}, {});
+    buildengine::BuildTarget target1("target1", common::TargetType::Executable, {}, {}, libraries1, {}, {});
+    buildengine::BuildTarget target2("target2", common::TargetType::Library, {}, {}, libraries2, {}, {});
 
     target1.addDependency(target2);
 
@@ -177,9 +177,9 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_NestedStructure_ReturnsAllLi
     std::vector<std::string> libraries2 = {"lib2"};
     std::vector<std::string> libraries3 = {"lib3"};
 
-    buildengine::BuildTarget target1("target1", buildengine::BuildTargetType::Executable, {}, {}, libraries1, {}, {});
-    buildengine::BuildTarget target2("target2", buildengine::BuildTargetType::Library, {}, {}, libraries2, {}, {});
-    buildengine::BuildTarget target3("target3", buildengine::BuildTargetType::Library, {}, {}, libraries3, {}, {});
+    buildengine::BuildTarget target1("target1", common::TargetType::Executable, {}, {}, libraries1, {}, {});
+    buildengine::BuildTarget target2("target2", common::TargetType::Library, {}, {}, libraries2, {}, {});
+    buildengine::BuildTarget target3("target3", common::TargetType::Library, {}, {}, libraries3, {}, {});
 
     target1.addDependency(target2);
     target2.addDependency(target3);
@@ -197,8 +197,8 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_DuplicateLibraries_ReturnsUn
     std::vector<std::string> libraries1 = {"lib1", "lib2"};
     std::vector<std::string> libraries2 = {"lib2", "lib3"};
 
-    buildengine::BuildTarget target1("target1", buildengine::BuildTargetType::Executable, {}, {}, libraries1, {}, {});
-    buildengine::BuildTarget target2("target2", buildengine::BuildTargetType::Library, {}, {}, libraries2, {}, {});
+    buildengine::BuildTarget target1("target1", common::TargetType::Executable, {}, {}, libraries1, {}, {});
+    buildengine::BuildTarget target2("target2", common::TargetType::Library, {}, {}, libraries2, {}, {});
 
     target1.addDependency(target2);
 
@@ -217,10 +217,10 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_DiamondStructure_ReturnsUniq
     std::vector<std::string> libraries3 = {"lib3"};
     std::vector<std::string> libraries4 = {"lib4"};
 
-    buildengine::BuildTarget target1("target1", buildengine::BuildTargetType::Executable, {}, {}, libraries1, {}, {});
-    buildengine::BuildTarget target2("target2", buildengine::BuildTargetType::Library, {}, {}, libraries2, {}, {});
-    buildengine::BuildTarget target3("target3", buildengine::BuildTargetType::Library, {}, {}, libraries3, {}, {});
-    buildengine::BuildTarget target4("target4", buildengine::BuildTargetType::Library, {}, {}, libraries4, {}, {});
+    buildengine::BuildTarget target1("target1", common::TargetType::Executable, {}, {}, libraries1, {}, {});
+    buildengine::BuildTarget target2("target2", common::TargetType::Library, {}, {}, libraries2, {}, {});
+    buildengine::BuildTarget target3("target3", common::TargetType::Library, {}, {}, libraries3, {}, {});
+    buildengine::BuildTarget target4("target4", common::TargetType::Library, {}, {}, libraries4, {}, {});
 
     target1.addDependency(target2);
     target1.addDependency(target3);
@@ -238,7 +238,7 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_DiamondStructure_ReturnsUniq
 
 TEST(BuildTargetTest, getSystemLibrariesRecursively_EmptyStructure_ReturnsEmptyVector)
 {
-    buildengine::BuildTarget target("target", buildengine::BuildTargetType::Executable, {}, {}, {}, {}, {});
+    buildengine::BuildTarget target("target", common::TargetType::Executable, {}, {}, {}, {}, {});
 
     auto all_libraries = target.getSystemLibrariesRecursively();
     EXPECT_TRUE(all_libraries.empty());

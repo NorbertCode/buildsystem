@@ -7,7 +7,7 @@
 
 namespace buildengine
 {
-BuildTarget::BuildTarget(std::string name, BuildTargetType type, std::vector<std::filesystem::path> sources,
+BuildTarget::BuildTarget(std::string name, common::TargetType type, std::vector<std::filesystem::path> sources,
                          std::vector<std::filesystem::path> includes, std::vector<std::string> system_libraries,
                          std::vector<std::string> compile_flags, std::vector<std::string> link_flags)
     : name_(std::move(name)), type_(type), sources_(std::move(sources)), includes_(std::move(includes)),
@@ -21,7 +21,7 @@ std::string_view BuildTarget::getName() const
     return name_;
 }
 
-BuildTargetType BuildTarget::getType() const
+common::TargetType BuildTarget::getType() const
 {
     return type_;
 }
