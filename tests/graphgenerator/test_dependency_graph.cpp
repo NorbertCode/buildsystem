@@ -43,7 +43,7 @@ TEST(DependencyGraphTest, addDependency_AddsDependenciesCorrectly)
 
     EXPECT_EQ(test_graph.getNodeCount(), 2);
     EXPECT_EQ(test_graph.getNodeInDegree(0), 1);
-    EXPECT_TRUE(std::ranges::equal(test_graph.getNodeDependents(0), test_dep));
+    EXPECT_TRUE(std::ranges::equal(test_graph.getNodeDependents(1), test_dep));
 }
 
 TEST(DependencyGraphTest, addDependency_FailesIfNoNode)
