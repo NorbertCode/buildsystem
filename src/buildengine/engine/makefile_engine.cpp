@@ -31,7 +31,9 @@ void MakefileEngine::build(std::span<const BuildTarget> targets)
 
 void MakefileEngine::generateHeader()
 {
-    output_stream_.get() << ".DEFAULT_GOAL := all\n\n";
+    output_stream_.get() << ".DEFAULT_GOAL := all\n";
+    output_stream_.get() << ".PHONY: all clean\n\n";
+    output_stream_.get() << "clean:\n\trm -rf " << getConfig().build_path.native() << "\n\n";
 }
 
 void MakefileEngine::generateRules(const BuildTarget& target)
