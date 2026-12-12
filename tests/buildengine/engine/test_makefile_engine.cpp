@@ -3,6 +3,7 @@
 #include "compiler/gcc_compiler.hpp"
 #include "engine/abstract_engine.hpp"
 #include "engine/makefile_engine.hpp"
+#include "target_type.hpp"
 #include <gtest/gtest.h>
 #include <memory>
 #include <sstream>
@@ -50,7 +51,8 @@ TEST_F(MakefileEngineTest, build_NoTargets_GeneratesOnlyHeader)
 
 TEST_F(MakefileEngineTest, build_SingleExecutableSingleSource_GeneratesCorrectMakefile)
 {
-    std::vector<BuildTarget> targets = {BuildTarget("main", BuildTargetType::Executable, {"main.cpp"}, {}, {}, {}, {})};
+    std::vector<BuildTarget> targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {})};
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
@@ -68,7 +70,7 @@ TEST_F(MakefileEngineTest, build_SingleExecutableSingleSource_GeneratesCorrectMa
 TEST_F(MakefileEngineTest, build_SingleExecutableMultipleSources_GeneratesMultipleCompileRules)
 {
     std::vector<BuildTarget> targets = {
-        BuildTarget("main", BuildTargetType::Executable, {"main.cpp", "utils.cpp"}, {}, {}, {}, {})};
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp", "utils.cpp"}, {}, {}, {}, {})};
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
@@ -88,8 +90,8 @@ TEST_F(MakefileEngineTest, build_SingleExecutableMultipleSources_GeneratesMultip
 TEST_F(MakefileEngineTest, build_MultipleExecutablesSingleSource_GeneratesMultipleExecutableRules)
 {
     std::vector<BuildTarget> targets = {
-        BuildTarget("main1", BuildTargetType::Executable, {"main1.cpp"}, {}, {}, {}, {}),
-        BuildTarget("main2", BuildTargetType::Executable, {"main2.cpp"}, {}, {}, {}, {})};
+        BuildTarget("main1", common::TargetType::Executable, {"main1.cpp"}, {}, {}, {}, {}),
+        BuildTarget("main2", common::TargetType::Executable, {"main2.cpp"}, {}, {}, {}, {})};
 
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
@@ -114,8 +116,8 @@ TEST_F(MakefileEngineTest,
        build_MultipleExecutablesMultipleSources_GeneratesMultipleExecutableRulesWithMultipleCompileRules)
 {
     std::vector<BuildTarget> targets = {
-        BuildTarget("main1", BuildTargetType::Executable, {"main1.cpp", "utils1.cpp"}, {}, {}, {}, {}),
-        BuildTarget("main2", BuildTargetType::Executable, {"main2.cpp", "utils2.cpp"}, {}, {}, {}, {})};
+        BuildTarget("main1", common::TargetType::Executable, {"main1.cpp", "utils1.cpp"}, {}, {}, {}, {}),
+        BuildTarget("main2", common::TargetType::Executable, {"main2.cpp", "utils2.cpp"}, {}, {}, {}, {})};
 
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
@@ -142,8 +144,8 @@ TEST_F(MakefileEngineTest,
 
 TEST_F(MakefileEngineTest, build_ExecutableWithDependencies_PropagatesDependenciesToLinkCommand)
 {
-    BuildTarget lib("lib", BuildTargetType::Library, {"lib.cpp"}, {}, {}, {}, {});
-    BuildTarget main("main", BuildTargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
+    BuildTarget lib("lib", common::TargetType::Library, {"lib.cpp"}, {}, {}, {}, {});
+    BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
 
     main.addDependency(lib);
 
@@ -167,9 +169,9 @@ TEST_F(MakefileEngineTest, build_ExecutableWithDependencies_PropagatesDependenci
 
 TEST_F(MakefileEngineTest, build_ExecutableWithRecursiveDependencies_PropagatesAllDependenciesToLinkCommand)
 {
-    BuildTarget lib1("lib1", BuildTargetType::Library, {"lib1.cpp"}, {}, {}, {}, {});
-    BuildTarget lib2("lib2", BuildTargetType::Library, {"lib2.cpp"}, {}, {}, {}, {});
-    BuildTarget main("main", BuildTargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
+    BuildTarget lib1("lib1", common::TargetType::Library, {"lib1.cpp"}, {}, {}, {}, {});
+    BuildTarget lib2("lib2", common::TargetType::Library, {"lib2.cpp"}, {}, {}, {}, {});
+    BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
 
     lib2.addDependency(lib1);
     main.addDependency(lib2);
@@ -196,8 +198,8 @@ TEST_F(MakefileEngineTest, build_ExecutableWithRecursiveDependencies_PropagatesA
 
 TEST_F(MakefileEngineTest, build_OnlyLibraries_GeneratesCompileRulesWithoutLinking)
 {
-    BuildTarget lib1("lib1", BuildTargetType::Library, {"lib1.cpp"}, {}, {}, {}, {});
-    BuildTarget lib2("lib2", BuildTargetType::Library, {"lib2.cpp"}, {}, {}, {}, {});
+    BuildTarget lib1("lib1", common::TargetType::Library, {"lib1.cpp"}, {}, {}, {}, {});
+    BuildTarget lib2("lib2", common::TargetType::Library, {"lib2.cpp"}, {}, {}, {}, {});
 
     std::vector<BuildTarget> targets = {lib1, lib2};
 
@@ -216,10 +218,10 @@ TEST_F(MakefileEngineTest, build_OnlyLibraries_GeneratesCompileRulesWithoutLinki
 
 TEST_F(MakefileEngineTest, build_DiamondDependencies_GeneratesOnlyUniqueRules)
 {
-    BuildTarget common_lib("common_lib", BuildTargetType::Library, {"common_lib.cpp"}, {}, {}, {}, {});
-    BuildTarget lib1("lib1", BuildTargetType::Library, {"lib1.cpp"}, {}, {}, {}, {});
-    BuildTarget lib2("lib2", BuildTargetType::Library, {"lib2.cpp"}, {}, {}, {}, {});
-    BuildTarget main("main", BuildTargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
+    BuildTarget common_lib("common_lib", common::TargetType::Library, {"common_lib.cpp"}, {}, {}, {}, {});
+    BuildTarget lib1("lib1", common::TargetType::Library, {"lib1.cpp"}, {}, {}, {}, {});
+    BuildTarget lib2("lib2", common::TargetType::Library, {"lib2.cpp"}, {}, {}, {}, {});
+    BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
 
     lib1.addDependency(common_lib);
     lib2.addDependency(common_lib);
@@ -250,7 +252,7 @@ TEST_F(MakefileEngineTest, build_DiamondDependencies_GeneratesOnlyUniqueRules)
 
 TEST_F(MakefileEngineTest, build_ExecutableWithCompileFlags_GeneratesCompileAndLinkCommandsWithFlags)
 {
-    BuildTarget main("main", BuildTargetType::Executable, {"main.cpp"}, {}, {}, {"-O2", "-Wall"}, {});
+    BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {"-O2", "-Wall"}, {});
 
     std::vector<BuildTarget> targets = {main};
 
@@ -270,7 +272,7 @@ TEST_F(MakefileEngineTest, build_ExecutableWithCompileFlags_GeneratesCompileAndL
 
 TEST_F(MakefileEngineTest, build_ExecutableWithLinkFlags_GeneratesLinkCommandWithFlags)
 {
-    BuildTarget main("main", BuildTargetType::Executable, {"main.cpp"}, {}, {}, {}, {"-pthread"});
+    BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {"-pthread"});
 
     std::vector<BuildTarget> targets = {main};
 
@@ -290,8 +292,8 @@ TEST_F(MakefileEngineTest, build_ExecutableWithLinkFlags_GeneratesLinkCommandWit
 
 TEST_F(MakefileEngineTest, build_NestedStructureWithIncludes_AddsIncludePathsToCompileCommands)
 {
-    BuildTarget lib("lib", BuildTargetType::Library, {"lib.cpp"}, {"include/lib"}, {}, {}, {});
-    BuildTarget main("main", BuildTargetType::Executable, {"main.cpp"}, {"include/main"}, {}, {}, {});
+    BuildTarget lib("lib", common::TargetType::Library, {"lib.cpp"}, {"include/lib"}, {}, {}, {});
+    BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {"include/main"}, {}, {}, {});
 
     main.addDependency(lib);
 
@@ -315,8 +317,8 @@ TEST_F(MakefileEngineTest, build_NestedStructureWithIncludes_AddsIncludePathsToC
 
 TEST_F(MakefileEngineTest, build_NestedStructureWithSystemLibraries_PropagatesSystemLibrariesToLinkCommand)
 {
-    BuildTarget lib("lib", BuildTargetType::Library, {"lib.cpp"}, {}, {"pthread"}, {}, {});
-    BuildTarget main("main", BuildTargetType::Executable, {"main.cpp"}, {}, {"ncurses"}, {}, {});
+    BuildTarget lib("lib", common::TargetType::Library, {"lib.cpp"}, {}, {"pthread"}, {}, {});
+    BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {"ncurses"}, {}, {});
 
     main.addDependency(lib);
 
@@ -344,7 +346,7 @@ TEST_F(MakefileEngineTest, build_CustomEngineBuildPath_GeneratesMakefileWithCust
     compiler = std::make_unique<GccCompiler>(getDefaultCompilerConfig());
     engine = std::make_unique<MakefileEngine>(custom_config, std::move(compiler), output);
 
-    BuildTarget main("main", BuildTargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
+    BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
 
     std::vector<BuildTarget> targets = {main};
 
@@ -368,7 +370,7 @@ TEST_F(MakefileEngineTest, build_CustomCompilerCppStandard_GeneratesCompileComma
     compiler = std::make_unique<GccCompiler>(custom_compiler_config);
     engine = std::make_unique<MakefileEngine>(getDefaultEngineConfig(), std::move(compiler), output);
 
-    BuildTarget main("main", BuildTargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
+    BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
 
     std::vector<BuildTarget> targets = {main};
 
