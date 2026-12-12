@@ -44,7 +44,7 @@ void MakefileEngine::generateRules(const BuildTarget& target)
         const std::filesystem::path object_file = objectFileFromSource(source_file);
         const auto command = joinStrings(getCompiler().generateCompileCommand(source_file, object_file, target), " ");
 
-        output_stream_.get() << object_file.string() << ": " << source_file.native() << "\n";
+        output_stream_.get() << object_file.string() << ": " << source_file.string() << "\n";
         output_stream_.get() << "\t" << command << "\n\n";
     }
 
