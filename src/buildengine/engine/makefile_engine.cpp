@@ -34,7 +34,7 @@ void MakefileEngine::generateHeader()
 {
     output_stream_.get() << ".DEFAULT_GOAL := all\n";
     output_stream_.get() << ".PHONY: all clean\n\n";
-    output_stream_.get() << "clean:\n\trm -rf " << getConfig().build_path.native() << "\n\n";
+    output_stream_.get() << "clean:\n\trm -rf " << getConfig().build_path.string() << "\n\n";
 }
 
 void MakefileEngine::generateRules(const BuildTarget& target)
@@ -44,7 +44,7 @@ void MakefileEngine::generateRules(const BuildTarget& target)
         const std::filesystem::path object_file = objectFileFromSource(source_file);
         const auto command = joinStrings(getCompiler().generateCompileCommand(source_file, object_file, target), " ");
 
-        output_stream_.get() << object_file.native() << ": " << source_file.native() << "\n";
+        output_stream_.get() << object_file.string() << ": " << source_file.native() << "\n";
         output_stream_.get() << "\t" << command << "\n\n";
     }
 
@@ -59,12 +59,12 @@ void MakefileEngine::generateRules(const BuildTarget& target)
 
         const auto target_path = getConfig().build_path / target.getName();
 
-        output_stream_.get() << "all: " << target_path.native() << "\n";
-        output_stream_.get() << target_path.native() << ":";
+        output_stream_.get() << "all: " << target_path.string() << "\n";
+        output_stream_.get() << target_path.string() << ":";
 
         for (const auto& object_file : object_files)
         {
-            output_stream_.get() << " " << object_file.native();
+            output_stream_.get() << " " << object_file.string();
         }
 
         auto command = joinStrings(getCompiler().generateLinkCommand(object_files, target_path, target), " ");
