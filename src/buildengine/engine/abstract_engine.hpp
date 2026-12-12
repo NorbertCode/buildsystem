@@ -8,10 +8,12 @@
 
 namespace buildengine
 {
+/// @brief Configuration for the build engine.
 struct EngineConfig
 {
-    std::filesystem::path build_path;
+    std::filesystem::path build_path; ///< Path where the build artifacts will be placed.
 };
+
 /**
  * @brief Abstraction of the engine building the project.
  *
@@ -22,6 +24,10 @@ struct EngineConfig
 class AbstractEngine
 {
   public:
+    /**
+     * @param config Configuration for the build engine. Moved into the engine.
+     * @param compiler Pointer to the compiler to use. Moved into the engine.
+     */
     AbstractEngine(EngineConfig config, std::unique_ptr<AbstractCompiler> compiler)
         : config_(std::move(config)), compiler_(std::move(compiler))
     {
@@ -37,7 +43,7 @@ class AbstractEngine
     /**
      * @brief Builds the entire project.
      *
-     * Performs building the entire project. All targets must be given beforehand via addTarget().
+     * Performs building the given targets. What this means exactly is defined by concrete implementations.
      *
      * @param targets Collection of BuildTarget to build.
      */
