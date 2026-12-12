@@ -4,6 +4,7 @@
 #include "engine/abstract_engine.hpp"
 #include "engine/makefile_engine.hpp"
 #include "target_type.hpp"
+#include <algorithm>
 #include <gtest/gtest.h>
 #include <memory>
 #include <sstream>
