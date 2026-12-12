@@ -18,6 +18,7 @@ add_executable(
     graphgenerator/test_dependency_graph.cpp
     graphgenerator/test_topological_sort.cpp
     buildengine/compiler/test_gcc_compiler.cpp
+    buildengine/engine/test_makefile_engine.cpp
 )
 
 target_link_libraries(
