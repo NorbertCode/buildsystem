@@ -1,4 +1,5 @@
 #include "build_target.hpp"
+#include "dependency_graph.hpp"
 #include <algorithm>
 #include <filesystem>
 #include <gtest/gtest.h>
@@ -152,8 +153,8 @@ TEST(BuildTargetTest, getSourcesRecursively_CyclicDependencies_ReturnsUniqueSour
     std::vector<std::filesystem::path> sources1 = {"main.cpp"};
     std::vector<std::filesystem::path> sources2 = {"lib1.cpp"};
 
-    buildengine::BuildTarget target1("target1", buildengine::BuildTargetType::Executable, sources1, {}, {}, {}, {});
-    buildengine::BuildTarget target2("target2", buildengine::BuildTargetType::Library, sources2, {}, {}, {}, {});
+    buildengine::BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
+    buildengine::BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});
 
     target1.addDependency(target2);
     target2.addDependency(target1); // Create a cyclic dependency
@@ -259,8 +260,8 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_CyclicDependencies_ReturnsUn
     std::vector<std::string> libraries1 = {"lib1"};
     std::vector<std::string> libraries2 = {"lib2"};
 
-    buildengine::BuildTarget target1("target1", buildengine::BuildTargetType::Executable, {}, {}, libraries1, {}, {});
-    buildengine::BuildTarget target2("target2", buildengine::BuildTargetType::Library, {}, {}, libraries2, {}, {});
+    buildengine::BuildTarget target1("target1", common::TargetType::Executable, {}, {}, libraries1, {}, {});
+    buildengine::BuildTarget target2("target2", common::TargetType::Library, {}, {}, libraries2, {}, {});
 
     target1.addDependency(target2);
     target2.addDependency(target1); // Create a cyclic dependency
