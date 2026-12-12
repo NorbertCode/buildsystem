@@ -23,38 +23,43 @@ void MakefileEngine::build(std::span<const BuildTarget> targets)
 {
     for (const auto& target : targets)
     {
-        for (const auto& source_file : target.getSources())
-        {
-            const std::filesystem::path object_file = objectFileFromSource(source_file);
-            const auto command =
-                joinStrings(getCompiler().generateCompileCommand(source_file, object_file, target), " ");
+        generateRules(target);
+    }
+}
 
-            output_stream_.get() << object_file.native() << ": " << source_file.native() << "\n";
-            output_stream_.get() << "\t" << command << "\n\n";
+void MakefileEngine::generateRules(const BuildTarget& target)
+{
+    for (const auto& source_file : target.getSources())
+    {
+        const std::filesystem::path object_file = objectFileFromSource(source_file);
+        const auto command = joinStrings(getCompiler().generateCompileCommand(source_file, object_file, target), " ");
+
+        output_stream_.get() << object_file.native() << ": " << source_file.native() << "\n";
+        output_stream_.get() << "\t" << command << "\n\n";
+    }
+
+    if (target.getType() == BuildTargetType::Executable)
+    {
+        std::vector<std::filesystem::path> object_files;
+
+        for (const auto& source_file : target.getSourcesRecursively())
+        {
+            object_files.push_back(objectFileFromSource(source_file));
         }
 
-        if (target.getType() == BuildTargetType::Executable)
+        const auto target_path = getConfig().build_path / target.getName();
+
+        output_stream_.get() << "all: " << target_path.native() << "\n";
+        output_stream_.get() << target_path.native() << ":";
+
+        for (const auto& object_file : object_files)
         {
-            std::vector<std::filesystem::path> object_files;
-
-            for (const auto& source_file : target.getSourcesRecursively())
-            {
-                object_files.push_back(objectFileFromSource(source_file));
-            }
-
-            const auto target_path = getConfig().build_path / target.getName();
-
-            output_stream_.get() << target_path.native() << ":";
-
-            for (const auto& object_file : object_files)
-            {
-                output_stream_.get() << " " << object_file.native();
-            }
-
-            auto command = joinStrings(getCompiler().generateLinkCommand(object_files, target_path, target), " ");
-
-            output_stream_.get() << "\n\t" << command << "\n\n";
+            output_stream_.get() << " " << object_file.native();
         }
+
+        auto command = joinStrings(getCompiler().generateLinkCommand(object_files, target_path, target), " ");
+
+        output_stream_.get() << "\n\t" << command << "\n\n";
     }
 }
 

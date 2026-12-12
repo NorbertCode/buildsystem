@@ -22,6 +22,8 @@ class MakefileEngine : public AbstractEngine
   private:
     std::reference_wrapper<std::ostream> output_stream_;
 
+    void generateRules(const BuildTarget& target);
+
     [[nodiscard]] std::filesystem::path objectFileFromSource(const std::filesystem::path& source_file) const;
 
     static std::string joinStrings(std::span<const std::string> strings, std::string_view separator);
