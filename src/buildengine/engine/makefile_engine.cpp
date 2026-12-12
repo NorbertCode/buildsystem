@@ -21,10 +21,17 @@ MakefileEngine::MakefileEngine(EngineConfig config, std::unique_ptr<AbstractComp
 
 void MakefileEngine::build(std::span<const BuildTarget> targets)
 {
+    generateHeader();
+
     for (const auto& target : targets)
     {
         generateRules(target);
     }
+}
+
+void MakefileEngine::generateHeader()
+{
+    output_stream_.get() << ".DEFAULT_GOAL := all\n\n";
 }
 
 void MakefileEngine::generateRules(const BuildTarget& target)
