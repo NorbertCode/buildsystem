@@ -2,6 +2,7 @@
 #include "build_target.hpp"
 #include "compiler/abstract_compiler.hpp"
 #include "engine/abstract_engine.hpp"
+#include "target_type.hpp"
 #include <filesystem>
 #include <memory>
 #include <ostream>
@@ -47,7 +48,7 @@ void MakefileEngine::generateRules(const BuildTarget& target)
         output_stream_.get() << "\t" << command << "\n\n";
     }
 
-    if (target.getType() == BuildTargetType::Executable)
+    if (target.getType() == common::TargetType::Executable)
     {
         std::vector<std::filesystem::path> object_files;
 
