@@ -11,13 +11,34 @@
 
 namespace graphgenerator
 {
-
+/// @brief Wrapper for unsigned long used in indexing targets in graph structure.
 using NodeId = std::size_t;
 
+/// @brief Forward declaration of SortAlgorithm. For more information check topological_sort.hpp.
 enum class SortAlgorithm : std::uint8_t;
 
+/**
+ * @brief Lightweight structure that contains information about targets of Build System - any library, executable, etc.
+ *
+ * Represents any target. Contains its source files, includes, dependencies, libraries and flags.
+ *
+ * In later stages of Build System work pipeline is converted to class BuildTarget.
+ * It is used here for the purpose of linking dependencies from includes, creating dependency graph
+ * and sorting it topologically.
+ */
 struct TargetNode
 {
+    /**
+     * @brief TargetNode fields.
+     *
+     * @param name Unique target name
+     * @param type Target type (executable or library)
+     * @param sources Paths to the target's source files
+     * @param includes Paths to the target's includes
+     * @param system_libraries System library names (for example: "pthread", without "-l")
+     * @param compile_flags Compilation flags (for example: "-Wall")
+     * @param link_flags Linking flags
+     */
     std::string name;
     common::TargetType type;
     std::vector<std::filesystem::path> sources;
@@ -27,15 +48,45 @@ struct TargetNode
     std::vector<std::string> link_flags;
 };
 
+/**
+ * @brief Dependency graph of the building project made of its listed targets.
+ *
+ * Contains list of names of nodes, its dependencies and number of how many targets prerequisite it.
+ * Each node is attached to an index number, based on the order of addition to the graph.
+ */
 class DependencyGraph
 {
   public:
+    /**
+     * @brief Adds given TargetNode name to a graph. It is only based on strings, in order to
+     * make graph structure lightweight and easy to sort topologically.
+     * @warning This method is sesnsitive to given strings - one typo and there will be a corrupted node down in the
+     * line.
+     */
     void addNode(std::string_view target_name);
+    /**
+     * @brief Adds a dependency between the dependent and prerequisite.
+     * Adds an index of the dependent to the list of dependents of prerequisite and increases in degree of the dependent
+     * by one.
+     * @warning This method is sesnsitive to given strings - one typo and no dependency will be defined.
+     */
     void addDependency(std::string_view prerequisite_name, std::string_view dependent_name);
 
+    /// @name Getters
+    /// @{
+    /**
+     * @return Number of how many targets prerequisite given target.
+     */
     [[nodiscard]] int getNodeInDegree(NodeId target_index) const;
+    /**
+     * @return List of indexes of nodes that depend on given target.
+     */
     [[nodiscard]] std::span<const NodeId> getNodeDependents(NodeId target_index) const;
+    /**
+     * @return Number of unique nodes listed in name_to_index_.
+     */
     [[nodiscard]] size_t getNodeCount() const;
+    /// @}
 
   private:
     std::vector<std::vector<NodeId>> dependents_;
