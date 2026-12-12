@@ -11,10 +11,8 @@
 
 namespace graphgenerator
 {
-/// @brief Wrapper for unsigned long used in indexing targets in graph structure.
 using NodeId = std::size_t;
 
-/// @brief Forward declaration of SortAlgorithm. For more information check topological_sort.hpp.
 enum class SortAlgorithm : std::uint8_t;
 
 /**

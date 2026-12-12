@@ -34,7 +34,7 @@ struct SortResult
 /**
  * @brief Implementation of Kahn's topological sorting algorithm with cycle detection.
  * @return SortResult structure.
- * @warning Do not use seperately - get access via sortNodes() function.
+ * @warning Do not use by itself - get access via sortNodes() function.
  */
 [[nodiscard]] SortResult kahnSort(DependencyGraph const& graph);
 
