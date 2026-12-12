@@ -15,8 +15,21 @@ namespace buildengine
 class MakefileEngine : public AbstractEngine
 {
   public:
+    /**
+     * @param config Configuration for the build engine. Moved into the engine.
+     * @param compiler Pointer to the compiler to use. Moved into the engine.
+     * @param output_stream Reference to the output stream where the generated Makefile will be written to.
+     */
     MakefileEngine(EngineConfig config, std::unique_ptr<AbstractCompiler> compiler, std::ostream& output_stream);
 
+    /**
+     * @brief Builds the entire project.
+     *
+     * Writes the generated Makefile to the output stream provided in the constructor. The generated Makefile provides
+     * phonies for `all` and `clean`, as well as rules for compiling all source files and linking all executables.
+     *
+     * @param targets Collection of BuildTarget to build.
+     */
     void build(std::span<const BuildTarget> targets) override;
 
   private:
