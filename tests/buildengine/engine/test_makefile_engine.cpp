@@ -12,6 +12,12 @@
 
 using namespace buildengine;
 
+std::string normalizeSlashes(std::string str)
+{
+    std::replace(str.begin(), str.end(), '\\', '/');
+    return str;
+}
+
 class MakefileEngineTest : public ::testing::Test
 {
   protected:
@@ -46,7 +52,7 @@ TEST_F(MakefileEngineTest, build_NoTargets_GeneratesOnlyHeader)
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
 TEST_F(MakefileEngineTest, build_SingleExecutableSingleSource_GeneratesCorrectMakefile)
@@ -64,7 +70,7 @@ TEST_F(MakefileEngineTest, build_SingleExecutableSingleSource_GeneratesCorrectMa
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
 TEST_F(MakefileEngineTest, build_SingleExecutableMultipleSources_GeneratesMultipleCompileRules)
@@ -84,7 +90,7 @@ TEST_F(MakefileEngineTest, build_SingleExecutableMultipleSources_GeneratesMultip
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
 TEST_F(MakefileEngineTest, build_MultipleExecutablesSingleSource_GeneratesMultipleExecutableRules)
@@ -109,7 +115,7 @@ TEST_F(MakefileEngineTest, build_MultipleExecutablesSingleSource_GeneratesMultip
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
 TEST_F(MakefileEngineTest,
@@ -139,7 +145,7 @@ TEST_F(MakefileEngineTest,
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
 TEST_F(MakefileEngineTest, build_ExecutableWithDependencies_PropagatesDependenciesToLinkCommand)
@@ -164,7 +170,7 @@ TEST_F(MakefileEngineTest, build_ExecutableWithDependencies_PropagatesDependenci
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
 TEST_F(MakefileEngineTest, build_ExecutableWithRecursiveDependencies_PropagatesAllDependenciesToLinkCommand)
@@ -193,7 +199,7 @@ TEST_F(MakefileEngineTest, build_ExecutableWithRecursiveDependencies_PropagatesA
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
 TEST_F(MakefileEngineTest, build_OnlyLibraries_GeneratesCompileRulesWithoutLinking)
@@ -213,7 +219,7 @@ TEST_F(MakefileEngineTest, build_OnlyLibraries_GeneratesCompileRulesWithoutLinki
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
 TEST_F(MakefileEngineTest, build_DiamondDependencies_GeneratesOnlyUniqueRules)
@@ -247,7 +253,7 @@ TEST_F(MakefileEngineTest, build_DiamondDependencies_GeneratesOnlyUniqueRules)
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
 TEST_F(MakefileEngineTest, build_ExecutableWithCompileFlags_GeneratesCompileAndLinkCommandsWithFlags)
@@ -267,7 +273,7 @@ TEST_F(MakefileEngineTest, build_ExecutableWithCompileFlags_GeneratesCompileAndL
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
 TEST_F(MakefileEngineTest, build_ExecutableWithLinkFlags_GeneratesLinkCommandWithFlags)
@@ -287,7 +293,7 @@ TEST_F(MakefileEngineTest, build_ExecutableWithLinkFlags_GeneratesLinkCommandWit
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
 TEST_F(MakefileEngineTest, build_NestedStructureWithIncludes_AddsIncludePathsToCompileCommands)
@@ -312,7 +318,7 @@ TEST_F(MakefileEngineTest, build_NestedStructureWithIncludes_AddsIncludePathsToC
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
 TEST_F(MakefileEngineTest, build_NestedStructureWithSystemLibraries_PropagatesSystemLibrariesToLinkCommand)
@@ -337,7 +343,7 @@ TEST_F(MakefileEngineTest, build_NestedStructureWithSystemLibraries_PropagatesSy
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
 TEST_F(MakefileEngineTest, build_CustomEngineBuildPath_GeneratesMakefileWithCustomBuildPath)
@@ -361,7 +367,7 @@ TEST_F(MakefileEngineTest, build_CustomEngineBuildPath_GeneratesMakefileWithCust
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
 TEST_F(MakefileEngineTest, build_CustomCompilerCppStandard_GeneratesCompileCommandsWithCustomCppStandard)
@@ -385,5 +391,5 @@ TEST_F(MakefileEngineTest, build_CustomCompilerCppStandard_GeneratesCompileComma
 
     engine->build(targets);
 
-    EXPECT_EQ(output.str(), expected_output);
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
