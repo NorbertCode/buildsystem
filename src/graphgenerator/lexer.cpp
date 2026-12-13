@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <optional>
 #include <string_view>
+#include <vector>
 
 namespace graphgenerator
 {
@@ -43,7 +44,7 @@ bool SourceCursor::trySkipCommentOrString()
 
 std::optional<std::filesystem::path> SourceCursor::parseQuotedInclude()
 {
-    advance(); // Move past '#'
+    skipHorizontalWhitespace();
     if (!matchcKeyword("include"))
     {
         return std::nullopt;
@@ -128,6 +129,53 @@ void SourceCursor::skipHorizontalWhitespace()
     {
         advance();
     }
+}
+
+std::vector<std::filesystem::path> scanIncludes(std::string_view source)
+{
+    SourceCursor cursor(source);
+    std::vector<std::filesystem::path> includes;
+    bool at_line_start = true;
+
+    while (!cursor.isAtEnd())
+    {
+        char const symbol = cursor.checkOneChar();
+
+        if (symbol == '\n')
+        {
+            cursor.advance();
+            at_line_start = true;
+            continue;
+        }
+
+        if (symbol == ' ' || symbol == '\t' || symbol == '\r')
+        {
+            cursor.advance();
+            continue;
+        }
+
+        if (cursor.trySkipCommentOrString())
+        {
+            at_line_start = false;
+            continue;
+        }
+
+        if (symbol == '#' && at_line_start)
+        {
+            cursor.advance(); // Move past '#'
+            if (auto path = cursor.parseQuotedInclude())
+            {
+                includes.push_back(std::move(*path));
+            }
+            at_line_start = false;
+            continue;
+        }
+
+        cursor.advance();
+        at_line_start = false;
+    }
+
+    return includes;
 }
 
 } // namespace graphgenerator
