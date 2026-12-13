@@ -1,7 +1,7 @@
 #pragma once
+#include "sort_algorithm.hpp"
 #include "target_type.hpp"
 #include <cstddef>
-#include <cstdint>
 #include <filesystem>
 #include <span>
 #include <string>
@@ -12,8 +12,6 @@
 namespace graphgenerator
 {
 using NodeId = std::size_t;
-
-enum class SortAlgorithm : std::uint8_t;
 
 /**
  * @brief Lightweight structure that contains information about targets of Build System - any library, executable, etc.
