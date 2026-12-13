@@ -1,13 +1,19 @@
 #pragma once
 #include "build_target.hpp"
 #include "compiler/abstract_compiler.hpp"
-#include <functional>
+#include <filesystem>
 #include <memory>
+#include <span>
 #include <utility>
-#include <vector>
 
 namespace buildengine
 {
+/// @brief Configuration for the build engine.
+struct EngineConfig
+{
+    std::filesystem::path build_path; ///< Path where the build artifacts will be placed.
+};
+
 /**
  * @brief Abstraction of the engine building the project.
  *
@@ -18,7 +24,14 @@ namespace buildengine
 class AbstractEngine
 {
   public:
-    AbstractEngine(std::unique_ptr<AbstractCompiler> compiler) : compiler_(std::move(compiler)) {}
+    /**
+     * @param config Configuration for the build engine. Moved into the engine.
+     * @param compiler Pointer to the compiler to use. Moved into the engine.
+     */
+    AbstractEngine(EngineConfig config, std::unique_ptr<AbstractCompiler> compiler)
+        : config_(std::move(config)), compiler_(std::move(compiler))
+    {
+    }
     virtual ~AbstractEngine() = default;
 
     AbstractEngine(const AbstractEngine&) = delete;
@@ -28,23 +41,27 @@ class AbstractEngine
     AbstractEngine& operator=(AbstractEngine&&) = default;
 
     /**
-     * @warning Stores a reference to target. Make sure the target's lifetime is longer than the engine's.
-     */
-    void addTarget(const BuildTarget& target)
-    {
-        targets_.emplace_back(target);
-    }
-
-    /**
      * @brief Builds the entire project.
      *
-     * Performs building the entire project. All targets must be given beforehand via addTarget().
+     * Performs building the given targets. What this means exactly is defined by concrete implementations.
+     *
+     * @param targets Collection of BuildTarget to build.
      */
-    virtual void build() = 0;
+    virtual void build(std::span<const BuildTarget> targets) = 0;
 
   protected:
+    [[nodiscard]] const EngineConfig& getConfig() const
+    {
+        return config_;
+    }
+
+    [[nodiscard]] const AbstractCompiler& getCompiler()
+    {
+        return *compiler_;
+    }
+
   private:
-    std::vector<std::reference_wrapper<const BuildTarget>> targets_;
+    EngineConfig config_;
     std::unique_ptr<AbstractCompiler> compiler_;
 };
 } // namespace buildengine

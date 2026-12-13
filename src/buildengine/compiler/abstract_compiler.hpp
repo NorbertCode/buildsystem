@@ -23,7 +23,9 @@ struct CompilerConfig
 class AbstractCompiler
 {
   public:
+    /// @param config Configuration options for the compiler. Moved into the compiler.
     AbstractCompiler(CompilerConfig config) : config_(std::move(config)) {}
+
     virtual ~AbstractCompiler() = default;
 
     AbstractCompiler(const AbstractCompiler&) = default;

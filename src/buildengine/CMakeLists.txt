@@ -2,6 +2,7 @@ add_library(
     buildengine
     build_target.cpp
     compiler/gcc_compiler.cpp
+    engine/makefile_engine.cpp
 )
 
 target_link_libraries(buildengine
