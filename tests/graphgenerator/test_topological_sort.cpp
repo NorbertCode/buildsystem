@@ -1,4 +1,5 @@
 #include "dependency_graph.hpp"
+#include "sort_algorithm.hpp"
 #include "topologicalsort/topological_sort.hpp"
 #include <gtest/gtest.h>
 #include <stdexcept>
@@ -10,7 +11,6 @@ namespace
 
 using graphgenerator::DependencyGraph;
 using graphgenerator::NodeId;
-using graphgenerator::SortAlgorithm;
 
 std::vector<std::size_t> mapNodePositions(std::size_t node_count, std::vector<NodeId> const& order)
 {
