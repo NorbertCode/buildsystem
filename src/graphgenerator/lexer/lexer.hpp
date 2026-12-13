@@ -23,7 +23,7 @@ class SourceCursor
      * @param source Content of the file that is being scanned.
      *
      */
-    explicit SourceCursor(std::string_view source) : source_(source) {};
+    explicit SourceCursor(std::string_view source) : source_(source) {}
 
     [[nodiscard]] bool isAtEnd() const;
     [[nodiscard]] char checkOneChar(std::size_t offset = 0) const;
