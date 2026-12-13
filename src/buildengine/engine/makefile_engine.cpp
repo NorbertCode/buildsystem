@@ -75,10 +75,10 @@ void MakefileEngine::generateRules(const BuildTarget& target)
 
 std::string MakefileEngine::joinStrings(std::span<const std::string> strings, std::string_view separator)
 {
-    size_t string_size = 0;
+    size_t string_size = separator.size() * (strings.size() - 1);
     for (const auto& str : strings)
     {
-        string_size = str.size();
+        string_size += str.size();
     }
 
     std::string output;
