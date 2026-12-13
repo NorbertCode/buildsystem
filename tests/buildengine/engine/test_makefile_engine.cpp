@@ -257,7 +257,7 @@ TEST_F(MakefileEngineTest, build_DiamondDependencies_GeneratesOnlyUniqueRules)
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
 
-TEST_F(MakefileEngineTest, build_ExecutableWithCompileFlags_GeneratesCompileAndLinkCommandsWithFlags)
+TEST_F(MakefileEngineTest, build_ExecutableWithCompileFlags_GeneratesCompileCommandWithFlags)
 {
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {"-O2", "-Wall"}, {});
 
