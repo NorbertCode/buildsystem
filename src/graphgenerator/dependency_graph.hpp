@@ -92,4 +92,7 @@ class DependencyGraph
     std::vector<int> in_degrees_;
 };
 
+[[nodiscard]] std::vector<TargetNode> processDependencyGraph(std::vector<TargetNode>& targets_list,
+                                                             SortAlgorithm algorithm);
+
 } // namespace graphgenerator
