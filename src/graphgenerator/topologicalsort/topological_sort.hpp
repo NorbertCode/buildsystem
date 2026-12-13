@@ -32,6 +32,10 @@ struct SortResult
  */
 [[nodiscard]] SortResult sortNodes(DependencyGraph const& graph, SortAlgorithm algorithm = SortAlgorithm::Kahn);
 
+/**
+ * @brief Function that reorders vector of TargetNodes accordingingly to topological sorting result.
+ * @return Ordered targets list
+ */
 [[nodiscard]] std::vector<TargetNode> reorderTargets(std::vector<TargetNode>& targets,
                                                      std::vector<NodeId> const& order);
 

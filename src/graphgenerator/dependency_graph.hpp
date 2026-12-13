@@ -90,7 +90,14 @@ class DependencyGraph
     std::vector<int> in_degrees_;
 };
 
+/**
+ * @brief Function that processes creation and sorting of a dependency graph.
+ *
+ * Executes all components from graphgenrator in a strict order.
+ * @param targets_list Vector of given TargetNodes from python config.
+ * @param algorithm Determines which algorithm will be used in topological sort - Kahn is used by default.
+ */
 [[nodiscard]] std::vector<TargetNode> processDependencyGraph(std::vector<TargetNode>& targets_list,
-                                                             SortAlgorithm algorithm);
+                                                             SortAlgorithm algorithm = SortAlgorithm::Kahn);
 
 } // namespace graphgenerator
