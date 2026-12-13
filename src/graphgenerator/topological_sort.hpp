@@ -44,4 +44,7 @@ struct SortResult
  */
 [[nodiscard]] SortResult sortNodes(DependencyGraph const& graph, SortAlgorithm algorithm = SortAlgorithm::Kahn);
 
+[[nodiscard]] std::vector<TargetNode> reorderTargets(std::vector<TargetNode>& targets,
+                                                     std::vector<NodeId> const& order);
+
 } // namespace graphgenerator
