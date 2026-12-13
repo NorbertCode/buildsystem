@@ -30,5 +30,6 @@ class SourceCursor
     size_t pos_ = 0;
 };
 
+[[nodiscard]] std::string readFile(std::filesystem::path const& file_path);
 [[nodiscard]] std::vector<std::filesystem::path> scanIncludes(std::string_view source);
 } // namespace graphgenerator

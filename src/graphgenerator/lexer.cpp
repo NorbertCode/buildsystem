@@ -1,6 +1,8 @@
 #include "lexer.hpp"
 #include <cstddef>
 #include <filesystem>
+#include <fstream>
+#include <ios>
 #include <optional>
 #include <string_view>
 #include <vector>
@@ -129,6 +131,22 @@ void SourceCursor::skipHorizontalWhitespace()
     {
         advance();
     }
+}
+
+std::string readFile(const std::filesystem::path& file_path)
+{
+    std::ifstream file(file_path, std::ios::binary | std::ios::ate);
+
+    if (!file)
+    {
+        throw std::runtime_error("Failed to open file: " + file_path.string());
+    }
+
+    auto const size = std::filesystem::file_size(file_path);
+    std::string content(size, '\0');
+    file.read(content.data(), static_cast<std::streamsize>(file.gcount()));
+    content.resize(static_cast<std::size_t>(file.gcount()));
+    return content;
 }
 
 std::vector<std::filesystem::path> scanIncludes(std::string_view source)
