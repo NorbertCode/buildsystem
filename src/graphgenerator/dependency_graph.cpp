@@ -1,6 +1,6 @@
 #include "dependency_graph.hpp"
-#include "lexer.hpp"
-#include "topological_sort.hpp"
+#include "lexer/lexer.hpp"
+#include "topologicalsort/topological_sort.hpp"
 #include <algorithm>
 #include <cstddef>
 #include <iterator>

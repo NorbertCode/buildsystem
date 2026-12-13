@@ -1,5 +1,5 @@
 #include "dependency_graph.hpp"
-#include "topological_sort.hpp"
+#include "topologicalsort/topological_sort.hpp"
 #include <gtest/gtest.h>
 #include <stdexcept>
 #include <unordered_set>
