@@ -47,7 +47,7 @@ bool SourceCursor::trySkipCommentOrString()
 std::optional<std::filesystem::path> SourceCursor::parseQuotedInclude()
 {
     skipHorizontalWhitespace();
-    if (!matchcKeyword("include"))
+    if (!matchKeyword("include"))
     {
         return std::nullopt;
     }
@@ -75,7 +75,7 @@ std::optional<std::filesystem::path> SourceCursor::parseQuotedInclude()
     return std::filesystem::path(raw_path);
 }
 
-bool SourceCursor::matchcKeyword(std::string_view keyword)
+bool SourceCursor::matchKeyword(std::string_view keyword)
 {
     if (source_.substr(pos_, keyword.size()) != keyword)
     {

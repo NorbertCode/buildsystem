@@ -32,7 +32,7 @@ class SourceCursor
     std::optional<std::filesystem::path> parseQuotedInclude();
 
   private:
-    [[nodiscard]] bool matchcKeyword(std::string_view keyword);
+    [[nodiscard]] bool matchKeyword(std::string_view keyword);
     void skipLineComment();
     void skipBlockComment();
     void skipHorizontalWhitespace();
