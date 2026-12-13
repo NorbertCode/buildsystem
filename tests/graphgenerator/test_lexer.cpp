@@ -1,10 +1,39 @@
 #include "lexer/lexer.hpp"
 #include <filesystem>
+#include <fstream>
 #include <gtest/gtest.h>
+#include <system_error>
 #include <vector>
 
 namespace graphgenerator
 {
+
+class ReadFileTest : public ::testing::Test
+{
+  protected:
+    void SetUp() override
+    {
+        auto const* test_info = ::testing::UnitTest::GetInstance()->current_test_info();
+        temp_dir_ = std::filesystem::temp_directory_path() / ("buildsystem_test_" + std::string(test_info->name()));
+        std::filesystem::remove_all(temp_dir_);
+        std::filesystem::create_directories(temp_dir_);
+    }
+
+    void TearDown() override
+    {
+        std::error_code erc;
+        std::filesystem::remove_all(temp_dir_, erc);
+    }
+    [[nodiscard]] std::filesystem::path writeTempFile(std::string_view filename, std::string_view content) const
+    {
+        std::filesystem::path const path = temp_dir_ / filename;
+        std::ofstream output(path, std::ios::binary); // NOLINT
+        output.write(content.data(), static_cast<std::streamsize>(content.size()));
+        return path;
+    }
+
+    std::filesystem::path temp_dir_; // NOLINT
+};
 
 TEST(LexerTest, EmptySource_ReturnsEmpty)
 {
@@ -136,6 +165,42 @@ TEST(LexerTest, WindowsCrlfLineEndings_AreHandled)
 
     std::vector<std::filesystem::path> const expected{"first.hpp", "second.hpp"};
     EXPECT_EQ(scanIncludes(kSource), expected);
+}
+
+TEST_F(ReadFileTest, ValidFile_ReturnsExactContent)
+{
+    std::string const expected = "#include \"dag.hpp\"\n"
+                                 "int main() { return 0; }\n";
+    std::filesystem::path const file = writeTempFile("main.cpp", expected);
+
+    EXPECT_EQ(readFile(file), expected);
+}
+
+TEST_F(ReadFileTest, EmptyFile_ReturnsEmptyString)
+{
+    std::filesystem::path const file = writeTempFile("empty.hpp", "");
+
+    EXPECT_TRUE(readFile(file).empty());
+}
+
+TEST_F(ReadFileTest, BinaryAndCrlfBytes_AreNotAltered)
+{
+    std::string const expected("line1\r\nline2\0with_null\r\n", 24);
+    std::filesystem::path const file = writeTempFile("raw.bin", expected);
+
+    EXPECT_EQ(readFile(file), expected);
+}
+
+TEST_F(ReadFileTest, NonExistentFile_ThrowsRuntimeError)
+{
+    std::filesystem::path const missing = temp_dir_ / "does_not_exist.cpp";
+
+    EXPECT_THROW((void)readFile(missing), std::runtime_error);
+}
+
+TEST_F(ReadFileTest, DirectoryPath_ThrowsError)
+{
+    EXPECT_THROW((void)readFile(temp_dir_), std::runtime_error);
 }
 
 } // namespace graphgenerator
