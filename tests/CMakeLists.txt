@@ -19,6 +19,7 @@ add_executable(
     graphgenerator/test_topological_sort.cpp
     graphgenerator/test_lexer.cpp
     buildengine/compiler/test_gcc_compiler.cpp
+    buildengine/engine/test_makefile_engine.cpp
 )
 
 target_link_libraries(
