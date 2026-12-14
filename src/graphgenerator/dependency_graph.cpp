@@ -6,6 +6,7 @@
 #include <iterator>
 #include <stdexcept>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace graphgenerator
@@ -62,7 +63,9 @@ size_t DependencyGraph::getNodeCount() const
     return in_degrees_.size();
 }
 
-std::vector<TargetNode> processDependencyGraph(std::vector<TargetNode>& targets_list, SortAlgorithm algorithm)
+std::vector<TargetNode> processDependencyGraph(
+    std::vector<TargetNode>& targets_list,
+    std::vector<std::pair<std::string_view, std::string_view>> const& dependencies_list, SortAlgorithm algorithm)
 {
     DependencyGraph graph;
     for (auto const& target : targets_list)
@@ -70,21 +73,11 @@ std::vector<TargetNode> processDependencyGraph(std::vector<TargetNode>& targets_
         graph.addNode(target.name);
     }
 
-    for (auto& target : targets_list)
+    for (auto dependency_pair : dependencies_list)
     {
-        for (auto const& source : target.sources)
-        {
-            std::string source_content = readFile(source);
-            auto found_includes = scanIncludes(source_content);
-            target.includes.reserve(target.includes.size() + found_includes.size());
-            std::ranges::move(found_includes, std::back_inserter(target.includes));
-        }
-
-        for (auto const& include_path : target.includes)
-        {
-            std::string prerequisite = include_path.filename().string();
-            graph.addDependency(prerequisite, target.name);
-        }
+        auto prerequisite = dependency_pair.first;
+        auto dependent = dependency_pair.second;
+        graph.addDependency(prerequisite, dependent);
     }
 
     auto targets_order = sortNodes(graph, algorithm);
