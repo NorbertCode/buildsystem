@@ -63,4 +63,17 @@ SortResult kahnSort(DependencyGraph const& graph)
     return SortResult{.sorted_nodes = std::move(sorted_nodes)};
 }
 
+std::vector<TargetNode> reorderTargets(std::vector<TargetNode>& targets, std::vector<NodeId> const& order)
+{
+    std::vector<TargetNode> ordered;
+    ordered.reserve(order.size());
+
+    for (auto const idx : order)
+    {
+        ordered.push_back(std::move(targets[idx]));
+    }
+
+    return ordered;
+}
+
 } // namespace graphgenerator

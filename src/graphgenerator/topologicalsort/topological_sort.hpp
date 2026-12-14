@@ -1,22 +1,10 @@
 #pragma once
-
 #include "dependency_graph.hpp"
-#include <cstdint>
+#include "sort_algorithm.hpp"
 #include <vector>
 
 namespace graphgenerator
 {
-
-/**
- * @brief Type of topological sorting algorithm - e. g. Kahn's topological sort
- *
- * Implemented as a way to add new algorithms without modyfing unnecessary code.
- */
-enum class SortAlgorithm : std::uint8_t
-{
-    Kahn
-    // Can add more if needed.
-};
 
 /**
  * @brief Structure that represents a result of topological sorting.
@@ -43,5 +31,12 @@ struct SortResult
  * @return SortResult structure.
  */
 [[nodiscard]] SortResult sortNodes(DependencyGraph const& graph, SortAlgorithm algorithm = SortAlgorithm::Kahn);
+
+/**
+ * @brief Function that reorders vector of TargetNodes accordingingly to topological sorting result.
+ * @return Ordered targets list
+ */
+[[nodiscard]] std::vector<TargetNode> reorderTargets(std::vector<TargetNode>& targets,
+                                                     std::vector<NodeId> const& order);
 
 } // namespace graphgenerator

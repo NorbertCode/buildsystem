@@ -1,7 +1,8 @@
 add_library(
     graphgenerator
     dependency_graph.cpp
-    topological_sort.cpp
+    lexer/lexer.cpp
+    topologicalsort/topological_sort.cpp
 )
 
 target_link_libraries(graphgenerator

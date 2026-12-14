@@ -1,7 +1,7 @@
 #pragma once
+#include "sort_algorithm.hpp"
 #include "target_type.hpp"
 #include <cstddef>
-#include <cstdint>
 #include <filesystem>
 #include <span>
 #include <string>
@@ -12,8 +12,6 @@
 namespace graphgenerator
 {
 using NodeId = std::size_t;
-
-enum class SortAlgorithm : std::uint8_t;
 
 /**
  * @brief Lightweight structure that contains information about targets of Build System - any library, executable, etc.
@@ -91,5 +89,17 @@ class DependencyGraph
     std::unordered_map<std::string_view, NodeId> name_to_index_;
     std::vector<int> in_degrees_;
 };
+
+/**
+ * @brief Function that processes creation and sorting of a dependency graph.
+ *
+ * Executes all components from graphgenrator in a strict order.
+ * @param targets_list Vector of given TargetNodes from python config.
+ * @param dependencies_list Vector of dependencies between targets given by the Python config.
+ * @param algorithm Determines which algorithm will be used in topological sort - Kahn is used by default.
+ */
+[[nodiscard]] std::vector<TargetNode> processDependencyGraph(
+    std::vector<TargetNode>& targets_list, std::vector<std::pair<std::string_view, std::string_view>> dependencies_list,
+    SortAlgorithm algorithm = SortAlgorithm::Kahn);
 
 } // namespace graphgenerator
