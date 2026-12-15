@@ -28,23 +28,36 @@ Adding support for simulataneous compilation will mean implementing support for 
 
 ## Building instructions
 
-### Linux (ubuntu-24.04)
+To build the project itself you must run at the root of the repository:
 
-1. Download repo from Github.
-2. Go to the root of the project in the terminal (*buildsystem* catalog).
-3. Update packages list: sudo apt update
-4. Install required packages: sudo apt install -y build-essential clang-format cmake python3-pip
- Write this command: cmake -S . -B build && cmake --build build
- Then, write this command to install package: pip install -e
- Next, to build `example` project write this: py build.py > Makefile
- Write to terminal: make.
+```bash
+cmake -S . -B build
+cmake --build build
+```
 
-### Windows (windows-2025)
+To install the project as a Python package, assuming you already have a virtual environment set up (or are using the global environment), you can simply run:
+
+```bash
+pip install -e .
+```
 
 ## Testing instructions
 
-### Linux (ubuntu-24.04)
+If you have compiled the project you can run:
 
-### Windows (windows-2025)
+```bash
+ctest --test-dir build
+```
 
 ## Generating documentation instructions
+
+Before installing make sure you have `doxygen` installed:
+
+```bash
+sudo apt install doxygen graphviz
+```
+
+Then you can build the documentation like this:
+```bash
+doxygen Doxyfile
+```
