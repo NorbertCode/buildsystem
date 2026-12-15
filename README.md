@@ -10,7 +10,7 @@ This project's goal is to create a custom build system for C++ that will work si
 
 Current version of our build system allows for a near standard use case of building given project. For now, we have support for `gcc` compiler and `Make` engine via creation of `Makefiles`. In the case of creating dependency DAG *(Direct Acyclic Graph)*, we have implemented full representation of graph structue and Kahn's topological sorting. There is an orcherstrator, which manages order of execution of each build system components and a simple interface in Python which allows for defining build system configuration for given project and building it. However, for now we simply return generated `Makefile`, but it will be changed later.
 
-Each component of our build system is defined via adequate level of abstraction, which allows easier development on new features and adding suopport for other compilers, sorting algorithms and build engines. Most of our components have dedicated unit tests. All of our components are automaticaly documented via `Doxygen`.
+Each component of our build system is defined via adequate level of abstraction, which allows for an easier development on new features and adding suopport for other compilers, sorting algorithms and build engines. Most of our components have dedicated unit tests. All of our components are automaticaly documented via `Doxygen`.
 
 ### Further development
 
@@ -30,16 +30,21 @@ Adding support for simulataneous compilation will mean implementing support for 
 
 ### Linux (ubuntu-24.04)
 
-### Windows (windows-2025)
+1. Download repo from Github.
+2. Go to the root of the project in the terminal (*buildsystem* catalog).
+3. Update packages list: sudo apt update
+4. Install required packages: sudo apt install -y build-essential clang-format cmake python3-pip
+ Write this command: cmake -S . -B build && cmake --build build
+ Then, write this command to install package: pip install -e
+ Next, to build `example` project write this: py build.py > Makefile
+ Write to terminal: make.
 
-### MacOS (macos-26)
+### Windows (windows-2025)
 
 ## Testing instructions
 
 ### Linux (ubuntu-24.04)
 
 ### Windows (windows-2025)
-
-### MacOS (macos-26)
 
 ## Generating documentation instructions
