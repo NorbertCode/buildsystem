@@ -49,6 +49,15 @@ If you have compiled the project you can run:
 ctest --test-dir build
 ```
 
+If you wish to try out how the build system works, you can try it out on our example project:
+
+```bash
+cd example
+py build.py > Makefile
+make
+./main
+```
+
 ## Generating documentation instructions
 
 Before installing make sure you have `doxygen` installed:
