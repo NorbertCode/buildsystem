@@ -1,6 +1,29 @@
 # Build System - skeleton
 
-## Short overview
+## Project overview
+
+### Main goal
+
+This project's goal is to create a custom build system for C++ that will work similarly to other build tools: `CMake`, `Ninja` or `Cargo`. This system will support different cpp compilers, different ways of creating dependency graph and different build engines, like `Make` or live execution via `std::system()` with possibility of simulataneous compilation. The user will define configuration options via Python interface and with single command build the entire project. Our build system will be compatible with: Linux, MacOS and Windows.
+
+### Current status
+
+Current version of our build system allows for a standard use case of building given project. For now, we have support for `gcc` compiler and `Make` engine via creation of `Makefiles`. In the case of creating dependency DAG *(Direct Acyclic Graph)*, we have implemented full representation of graph structue and Kahn's topological sorting. There is an orcherstrator, which manages order of execution of each build system components and a simple interface in Python which allows for defining build system configuration for given project and building it.
+
+Each component of our build system is defined via adequate level of abstraction, which allows easier development on new features and adding suopport for other compilers, sorting algorithms and build engines. Most of our components have dedicated unit tests. All of our components are automaticaly documented via `Doxygen`.
+
+### Further development
+
+Our development plan consists of:
+- refactoring some parts of components --- simplifying names, data structures, etc.
+- improving python interface --- expansion and simplifying use of it.
+- adding support for another compiler
+- adding support for live compilation via `std::system()`
+- adding support for simulataneous compilation
+- write more integration and acceptance tests
+
+#### Annotation:
+Adding support for simulataneous compilation will mean implementing support for dedicated topological sorting *(e.g. Kahn's with weights)*.
 
 ## Building instructions
 
