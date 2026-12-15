@@ -3,8 +3,11 @@ project(buildsystem)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+option(ENABLE_BINDINGS ON)
 
 add_library(warnings INTERFACE)
 if (MSVC)
@@ -30,3 +33,7 @@ include(CTest)
 
 add_subdirectory(src)
 add_subdirectory(tests)
+
+if (ENABLE_BINDINGS)
+    add_subdirectory(bindings/buildsystem)
+endif ()
