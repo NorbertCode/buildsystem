@@ -20,6 +20,7 @@ add_executable(
     graphgenerator/test_lexer.cpp
     buildengine/compiler/test_gcc_compiler.cpp
     buildengine/engine/test_makefile_engine.cpp
+    orchestrator/test_orchestrator.cpp
 )
 
 target_link_libraries(
@@ -31,6 +32,7 @@ target_link_libraries(
     sanitizers
     buildengine
     graphgenerator
+    orchestrator
 )
 
 include(GoogleTest)
