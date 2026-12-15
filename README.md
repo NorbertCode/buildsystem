@@ -4,7 +4,7 @@
 
 ### Main goal
 
-This project's goal is to create a custom build system for C++ that will work similarly to other build tools: `CMake`, `Ninja` or `Cargo`. This system will support different cpp compilers, different ways of creating dependency graph and different build engines, like `Make` or live execution via `std::system()` with possibility of simulataneous compilation. The user will define configuration options via Python interface and with single command build the entire project. Our build system will be compatible with: Linux, MacOS and Windows.
+This project's goal is to create a custom build system for C++ that will work similarly to other build tools: `CMake`, `Ninja` or `Cargo`. This system will allow for support of different C++ compilers, different ways of creating dependency graph and different build engines, like `Make` or live execution via `std::system()` with possibility of simulataneous compilation. However, for the scope of the project we only plan to implement building via generating Makefiles using `gcc`. The user will define configuration options via Python interface and with single command build the entire project. Our build system will be compatible with: Linux, MacOS and Windows.
 
 ### Current status
 
