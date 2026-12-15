@@ -7,7 +7,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-option(ENABLE_BINDINGS ON)
+option(ENABLE_BINDINGS "Build Python bindings" ON)
 
 add_library(warnings INTERFACE)
 if (MSVC)
