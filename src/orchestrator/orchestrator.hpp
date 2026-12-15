@@ -5,6 +5,7 @@
 #include "target_type.hpp"
 #include <filesystem>
 #include <memory>
+#include <ostream>
 #include <span>
 #include <string>
 #include <string_view>
@@ -27,7 +28,7 @@ struct TargetData
 class Orchestrator
 {
   public:
-    void initProject(std::string_view cpp_standard, std::string_view build_path);
+    void initProject(std::string_view cpp_standard, std::string_view build_path, std::ostream& output);
 
     void createTarget(std::string name, common::TargetType type, std::vector<std::filesystem::path> sources,
                       std::vector<std::filesystem::path> includes, std::vector<std::string> dependencies,

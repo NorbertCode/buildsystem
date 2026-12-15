@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <iostream>
 #include <memory>
+#include <ostream>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -19,16 +20,16 @@
 
 namespace orchestrator
 {
-void Orchestrator::initProject(std::string_view cpp_standard, std::string_view build_path)
+void Orchestrator::initProject(std::string_view cpp_standard, std::string_view build_path, std::ostream& output)
 {
-    // TODO: Make it so this is not hard-coded
+    // TODO: Make it so the compiler is not hard-coded
     const buildengine::CompilerConfig compiler_config = {.cpp_standard = std::string(cpp_standard)};
     const buildengine::EngineConfig engine_config = {.build_path = build_path};
 
     std::unique_ptr<buildengine::AbstractCompiler> compiler =
         std::make_unique<buildengine::GccCompiler>(compiler_config);
 
-    engine_ = std::make_unique<buildengine::MakefileEngine>(engine_config, std::move(compiler), std::cout);
+    engine_ = std::make_unique<buildengine::MakefileEngine>(engine_config, std::move(compiler), output);
 }
 
 void Orchestrator::createTarget(std::string name, common::TargetType type, std::vector<std::filesystem::path> sources,
