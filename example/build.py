@@ -1,4 +1,7 @@
+from pathlib import Path
 from buildsystem import BuildSystem, TargetType
+
+Path("./build/").mkdir(parents=True, exist_ok=True) # Later this will be handled by our build system
 
 bs = BuildSystem()
 
