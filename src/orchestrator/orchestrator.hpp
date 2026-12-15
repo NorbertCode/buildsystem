@@ -46,9 +46,8 @@ class Orchestrator
      *
      * @param cpp_standard Used C++ standard, like "c++20" or "c++17".
      * @param build_path Path where the build files will be created.
-     * @param output Output stream, where the output Makefile will be generated. For example std::cout.
      */
-    void initProject(std::string_view cpp_standard, std::string_view build_path, std::ostream& output);
+    void initProject(std::string_view cpp_standard, std::string_view build_path);
 
     /**
      * @brief Adds a target to the project structure.
