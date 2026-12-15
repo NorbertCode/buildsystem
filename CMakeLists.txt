@@ -7,6 +7,8 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+option(ENABLE_BINDINGS ON)
+
 add_library(warnings INTERFACE)
 if (MSVC)
     target_compile_options(warnings INTERFACE /W4 /WX)
@@ -31,4 +33,7 @@ include(CTest)
 
 add_subdirectory(src)
 add_subdirectory(tests)
-add_subdirectory(bindings/buildsystem)
+
+if (ENABLE_BINDINGS)
+    add_subdirectory(bindings/buildsystem)
+endif ()
