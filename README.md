@@ -8,13 +8,14 @@ This project's goal is to create a custom build system for C++ that will work si
 
 ### Current status
 
-Current version of our build system allows for a standard use case of building given project. For now, we have support for `gcc` compiler and `Make` engine via creation of `Makefiles`. In the case of creating dependency DAG *(Direct Acyclic Graph)*, we have implemented full representation of graph structue and Kahn's topological sorting. There is an orcherstrator, which manages order of execution of each build system components and a simple interface in Python which allows for defining build system configuration for given project and building it.
+Current version of our build system allows for a near standard use case of building given project. For now, we have support for `gcc` compiler and `Make` engine via creation of `Makefiles`. In the case of creating dependency DAG *(Direct Acyclic Graph)*, we have implemented full representation of graph structue and Kahn's topological sorting. There is an orcherstrator, which manages order of execution of each build system components and a simple interface in Python which allows for defining build system configuration for given project and building it. However, for now we simply return generated `Makefile`, but it will be changed later.
 
 Each component of our build system is defined via adequate level of abstraction, which allows easier development on new features and adding suopport for other compilers, sorting algorithms and build engines. Most of our components have dedicated unit tests. All of our components are automaticaly documented via `Doxygen`.
 
 ### Further development
 
 Our development plan consists of:
+- add seamless building --- automatic execution of `Makefile`
 - refactoring some parts of components --- simplifying names, data structures, etc.
 - improving python interface --- expansion and simplifying use of it.
 - adding support for another compiler
