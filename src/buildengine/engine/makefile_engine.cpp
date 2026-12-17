@@ -57,7 +57,7 @@ void MakefileEngine::generateRules(const BuildTarget& target)
             object_files.push_back(objectFileFromSource(source_file));
         }
 
-        const auto target_path = getConfig().build_path / target.getName();
+        const auto target_path = executableFileFromTarget(target);
 
         output_stream_.get() << "all: " << target_path.string() << "\n";
         output_stream_.get() << target_path.string() << ":";
@@ -100,5 +100,10 @@ std::filesystem::path MakefileEngine::objectFileFromSource(const std::filesystem
     object_file.replace_extension(".o");
 
     return object_file;
+}
+
+std::filesystem::path MakefileEngine::executableFileFromTarget(BuildTarget const& target) const
+{
+    return getConfig().build_path / target.getName();
 }
 } // namespace buildengine
