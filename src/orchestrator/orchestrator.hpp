@@ -13,12 +13,12 @@
 namespace orchestrator
 {
 /**
- * @brief Data structure used to hold data from which graphgenerator::TargetNode and buildengine::BuildTarget are
- * generated
+ * @brief Data structure used to hold data from which buildengine::BuildTarget and graphgenerator::DependencyGraph
+ * are generated.
  *
- * Because TargetNode handles dependancies using an index-based arena and BuildTarget holds them as pointers, and both
- * require to first create all instances and then add dependencies between them, a simple data class is required. This
- * holds raw data which is then used to build the other data structures.
+ * Because DependencyGraph handles dependancies using an index-based arena and BuildTarget holds them as pointers, and
+ * both require to first create all instances and then add dependencies between them, a simple data class is required.
+ * This holds raw data which is then used to build the other data structures.
  */
 struct TargetData
 {
