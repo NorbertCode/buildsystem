@@ -44,10 +44,10 @@ class MakefileEngineTest : public ::testing::Test
     std::ostringstream output; // NOLINT
 };
 
-TEST_F(MakefileEngineTest, build_NoTargets_GeneratesOnlyHeader)
+TEST_F(MakefileEngineTest, build_Notargets_GeneratesOnlyHeader)
 {
-    std::vector<BuildTarget> targets;
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::vector<BuildTarget> const targets;
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n";
 
@@ -58,9 +58,9 @@ TEST_F(MakefileEngineTest, build_NoTargets_GeneratesOnlyHeader)
 
 TEST_F(MakefileEngineTest, build_SingleExecutableSingleSource_GeneratesCorrectMakefile)
 {
-    std::vector<BuildTarget> targets = {
+    std::vector<BuildTarget> const targets = {
         BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {})};
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
                                   "build/main.o: main.cpp\n"
@@ -76,9 +76,9 @@ TEST_F(MakefileEngineTest, build_SingleExecutableSingleSource_GeneratesCorrectMa
 
 TEST_F(MakefileEngineTest, build_SingleExecutableMultipleSources_GeneratesMultipleCompileRules)
 {
-    std::vector<BuildTarget> targets = {
+    std::vector<BuildTarget> const targets = {
         BuildTarget("main", common::TargetType::Executable, {"main.cpp", "utils.cpp"}, {}, {}, {}, {})};
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
                                   "build/main.o: main.cpp\n"
@@ -96,11 +96,11 @@ TEST_F(MakefileEngineTest, build_SingleExecutableMultipleSources_GeneratesMultip
 
 TEST_F(MakefileEngineTest, build_MultipleExecutablesSingleSource_GeneratesMultipleExecutableRules)
 {
-    std::vector<BuildTarget> targets = {
+    std::vector<BuildTarget> const targets = {
         BuildTarget("main1", common::TargetType::Executable, {"main1.cpp"}, {}, {}, {}, {}),
         BuildTarget("main2", common::TargetType::Executable, {"main2.cpp"}, {}, {}, {}, {})};
 
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
                                   "build/main1.o: main1.cpp\n"
@@ -122,11 +122,11 @@ TEST_F(MakefileEngineTest, build_MultipleExecutablesSingleSource_GeneratesMultip
 TEST_F(MakefileEngineTest,
        build_MultipleExecutablesMultipleSources_GeneratesMultipleExecutableRulesWithMultipleCompileRules)
 {
-    std::vector<BuildTarget> targets = {
+    std::vector<BuildTarget> const targets = {
         BuildTarget("main1", common::TargetType::Executable, {"main1.cpp", "utils1.cpp"}, {}, {}, {}, {}),
         BuildTarget("main2", common::TargetType::Executable, {"main2.cpp", "utils2.cpp"}, {}, {}, {}, {})};
 
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
                                   "build/main1.o: main1.cpp\n"
@@ -156,9 +156,9 @@ TEST_F(MakefileEngineTest, build_ExecutableWithDependencies_PropagatesDependenci
 
     main.addDependency(lib);
 
-    std::vector<BuildTarget> targets = {lib, main};
+    std::vector<BuildTarget> const targets = {lib, main};
 
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
                                   "build/lib.o: lib.cpp\n"
@@ -183,9 +183,9 @@ TEST_F(MakefileEngineTest, build_ExecutableWithRecursiveDependencies_PropagatesA
     lib2.addDependency(lib1);
     main.addDependency(lib2);
 
-    std::vector<BuildTarget> targets = {lib1, lib2, main};
+    std::vector<BuildTarget> const targets = {lib1, lib2, main};
 
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
                                   "build/lib1.o: lib1.cpp\n"
@@ -208,9 +208,9 @@ TEST_F(MakefileEngineTest, build_OnlyLibraries_GeneratesCompileRulesWithoutLinki
     BuildTarget lib1("lib1", common::TargetType::Library, {"lib1.cpp"}, {}, {}, {}, {});
     BuildTarget lib2("lib2", common::TargetType::Library, {"lib2.cpp"}, {}, {}, {}, {});
 
-    std::vector<BuildTarget> targets = {lib1, lib2};
+    std::vector<BuildTarget> const targets = {lib1, lib2};
 
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
                                   "build/lib1.o: lib1.cpp\n"
@@ -235,9 +235,9 @@ TEST_F(MakefileEngineTest, build_DiamondDependencies_GeneratesOnlyUniqueRules)
     main.addDependency(lib1);
     main.addDependency(lib2);
 
-    std::vector<BuildTarget> targets = {common_lib, lib1, lib2, main};
+    std::vector<BuildTarget> const targets = {common_lib, lib1, lib2, main};
 
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
                                   "build/common_lib.o: common_lib.cpp\n"
@@ -261,9 +261,9 @@ TEST_F(MakefileEngineTest, build_ExecutableWithCompileFlags_GeneratesCompileComm
 {
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {"-O2", "-Wall"}, {});
 
-    std::vector<BuildTarget> targets = {main};
+    std::vector<BuildTarget> const targets = {main};
 
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
                                   "build/main.o: main.cpp\n"
@@ -281,9 +281,9 @@ TEST_F(MakefileEngineTest, build_ExecutableWithLinkFlags_GeneratesLinkCommandWit
 {
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {"-pthread"});
 
-    std::vector<BuildTarget> targets = {main};
+    std::vector<BuildTarget> const targets = {main};
 
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
                                   "build/main.o: main.cpp\n"
@@ -304,9 +304,9 @@ TEST_F(MakefileEngineTest, build_NestedStructureWithIncludes_AddsIncludePathsToC
 
     main.addDependency(lib);
 
-    std::vector<BuildTarget> targets = {lib, main};
+    std::vector<BuildTarget> const targets = {lib, main};
 
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
                                   "build/lib.o: lib.cpp\n"
@@ -329,9 +329,9 @@ TEST_F(MakefileEngineTest, build_NestedStructureWithSystemLibraries_PropagatesSy
 
     main.addDependency(lib);
 
-    std::vector<BuildTarget> targets = {lib, main};
+    std::vector<BuildTarget> const targets = {lib, main};
 
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
                                   "build/lib.o: lib.cpp\n"
@@ -349,15 +349,15 @@ TEST_F(MakefileEngineTest, build_NestedStructureWithSystemLibraries_PropagatesSy
 
 TEST_F(MakefileEngineTest, build_CustomEngineBuildPath_GeneratesMakefileWithCustomBuildPath)
 {
-    EngineConfig custom_config{"custom_build"};
+    EngineConfig const custom_config{"custom_build"};
     compiler = std::make_unique<GccCompiler>(getDefaultCompilerConfig());
     engine = std::make_unique<MakefileEngine>(custom_config, std::move(compiler), output);
 
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
 
-    std::vector<BuildTarget> targets = {main};
+    std::vector<BuildTarget> const targets = {main};
 
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf custom_build\n\n"
                                   "custom_build/main.o: main.cpp\n"
@@ -373,15 +373,15 @@ TEST_F(MakefileEngineTest, build_CustomEngineBuildPath_GeneratesMakefileWithCust
 
 TEST_F(MakefileEngineTest, build_CustomCompilerCppStandard_GeneratesCompileCommandsWithCustomCppStandard)
 {
-    CompilerConfig custom_compiler_config{"c++20"};
+    CompilerConfig const custom_compiler_config{"c++20"};
     compiler = std::make_unique<GccCompiler>(custom_compiler_config);
     engine = std::make_unique<MakefileEngine>(getDefaultEngineConfig(), std::move(compiler), output);
 
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
 
-    std::vector<BuildTarget> targets = {main};
+    std::vector<BuildTarget> const targets = {main};
 
-    std::string expected_output = ".DEFAULT_GOAL := all\n"
+    std::string const expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build\n\n"
                                   "build/main.o: main.cpp\n"

@@ -1,5 +1,4 @@
 #include "build_target.hpp"
-#include "dependency_graph.hpp"
 #include <algorithm>
 #include <filesystem>
 #include <gtest/gtest.h>
@@ -15,13 +14,13 @@ bool checkContainsSource(const std::vector<std::reference_wrapper<const std::fil
 
 TEST(BuildTargetTest, Initialization_GettersReturnCorrectValues)
 {
-    std::string name = "test_target";
-    common::TargetType type = common::TargetType::Executable;
-    std::vector<std::filesystem::path> sources = {"main.cpp", "utils.cpp"};
-    std::vector<std::filesystem::path> includes = {"include"};
-    std::vector<std::string> system_libraries = {"pthread"};
-    std::vector<std::string> compile_flags = {"-O2"};
-    std::vector<std::string> link_flags = {"-lm"};
+    std::string const name = "test_target";
+    common::TargetType const type = common::TargetType::Executable;
+    std::vector<std::filesystem::path> const sources = {"main.cpp", "utils.cpp"};
+    std::vector<std::filesystem::path> const includes = {"include"};
+    std::vector<std::string> const system_libraries = {"pthread"};
+    std::vector<std::string> const compile_flags = {"-O2"};
+    std::vector<std::string> const link_flags = {"-lm"};
 
     buildengine::BuildTarget target(name, type, sources, includes, system_libraries, compile_flags, link_flags);
 
@@ -41,7 +40,7 @@ TEST(BuildTargetTest, addDependency_FlatStructure_AddsDependenciesCorrectly)
 
     target1.addDependency(target2);
 
-    auto dependencies = target1.getDependencies();
+    auto const dependencies = target1.getDependencies();
 
     ASSERT_EQ(dependencies.size(), 1);
     EXPECT_EQ(dependencies[0].get().getName(), "target2");
@@ -56,8 +55,8 @@ TEST(BuildTargetTest, addDependency_NestedStructure_AddsDependenciesCorrectly)
     target1.addDependency(target2);
     target2.addDependency(target3);
 
-    auto dependencies = target1.getDependencies();
-    auto nested_dependencies = dependencies[0].get().getDependencies();
+    auto const dependencies = target1.getDependencies();
+    auto const nested_dependencies = dependencies[0].get().getDependencies();
 
     ASSERT_EQ(dependencies.size(), 1);
     EXPECT_EQ(dependencies[0].get().getName(), "target2");
@@ -67,15 +66,15 @@ TEST(BuildTargetTest, addDependency_NestedStructure_AddsDependenciesCorrectly)
 
 TEST(BuildTargetTest, getSourcesRecursively_FlatStructure_ReturnsAllSources)
 {
-    std::vector<std::filesystem::path> sources1 = {"main.cpp", "utils.cpp"};
-    std::vector<std::filesystem::path> sources2 = {"lib.cpp"};
+    std::vector<std::filesystem::path> const sources1 = {"main.cpp", "utils.cpp"};
+    std::vector<std::filesystem::path> const sources2 = {"lib.cpp"};
 
     buildengine::BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
     buildengine::BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});
 
     target1.addDependency(target2);
 
-    auto all_sources = target1.getSourcesRecursively();
+    auto const all_sources = target1.getSourcesRecursively();
 
     ASSERT_EQ(all_sources.size(), 3);
     EXPECT_TRUE(checkContainsSource(all_sources, "main.cpp"));
@@ -85,9 +84,9 @@ TEST(BuildTargetTest, getSourcesRecursively_FlatStructure_ReturnsAllSources)
 
 TEST(BuildTargetTest, getSourcesRecursively_NestedStructure_ReturnsAllSources)
 {
-    std::vector<std::filesystem::path> sources1 = {"main.cpp"};
-    std::vector<std::filesystem::path> sources2 = {"lib1.cpp"};
-    std::vector<std::filesystem::path> sources3 = {"lib2.cpp"};
+    std::vector<std::filesystem::path> const sources1 = {"main.cpp"};
+    std::vector<std::filesystem::path> const sources2 = {"lib1.cpp"};
+    std::vector<std::filesystem::path> const sources3 = {"lib2.cpp"};
 
     buildengine::BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
     buildengine::BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});
@@ -96,7 +95,7 @@ TEST(BuildTargetTest, getSourcesRecursively_NestedStructure_ReturnsAllSources)
     target1.addDependency(target2);
     target2.addDependency(target3);
 
-    auto all_sources = target1.getSourcesRecursively();
+    auto const all_sources = target1.getSourcesRecursively();
 
     ASSERT_EQ(all_sources.size(), 3);
     EXPECT_TRUE(checkContainsSource(all_sources, "main.cpp"));
@@ -106,15 +105,15 @@ TEST(BuildTargetTest, getSourcesRecursively_NestedStructure_ReturnsAllSources)
 
 TEST(BuildTargetTest, getSourcesRecursively_DuplicateSources_ReturnsUniqueSources)
 {
-    std::vector<std::filesystem::path> sources1 = {"main.cpp", "utils.cpp"};
-    std::vector<std::filesystem::path> sources2 = {"utils.cpp", "lib.cpp"};
+    std::vector<std::filesystem::path> const sources1 = {"main.cpp", "utils.cpp"};
+    std::vector<std::filesystem::path> const sources2 = {"utils.cpp", "lib.cpp"};
 
     buildengine::BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
     buildengine::BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});
 
     target1.addDependency(target2);
 
-    auto all_sources = target1.getSourcesRecursively();
+    auto const all_sources = target1.getSourcesRecursively();
 
     ASSERT_EQ(all_sources.size(), 3);
     EXPECT_TRUE(checkContainsSource(all_sources, "main.cpp"));
@@ -124,10 +123,10 @@ TEST(BuildTargetTest, getSourcesRecursively_DuplicateSources_ReturnsUniqueSource
 
 TEST(BuildTargetTest, getSourcesRecursively_DiamondStructure_ReturnsUniqueSources)
 {
-    std::vector<std::filesystem::path> sources1 = {"main.cpp"};
-    std::vector<std::filesystem::path> sources2 = {"lib1.cpp"};
-    std::vector<std::filesystem::path> sources3 = {"lib2.cpp"};
-    std::vector<std::filesystem::path> sources4 = {"lib3.cpp"};
+    std::vector<std::filesystem::path> const sources1 = {"main.cpp"};
+    std::vector<std::filesystem::path> const sources2 = {"lib1.cpp"};
+    std::vector<std::filesystem::path> const sources3 = {"lib2.cpp"};
+    std::vector<std::filesystem::path> const sources4 = {"lib3.cpp"};
 
     buildengine::BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
     buildengine::BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});
@@ -139,7 +138,7 @@ TEST(BuildTargetTest, getSourcesRecursively_DiamondStructure_ReturnsUniqueSource
     target2.addDependency(target4);
     target3.addDependency(target4);
 
-    auto all_sources = target1.getSourcesRecursively();
+    auto const all_sources = target1.getSourcesRecursively();
 
     ASSERT_EQ(all_sources.size(), 4);
     EXPECT_TRUE(checkContainsSource(all_sources, "main.cpp"));
@@ -150,8 +149,8 @@ TEST(BuildTargetTest, getSourcesRecursively_DiamondStructure_ReturnsUniqueSource
 
 TEST(BuildTargetTest, getSourcesRecursively_CyclicDependencies_ReturnsUniqueSources)
 {
-    std::vector<std::filesystem::path> sources1 = {"main.cpp"};
-    std::vector<std::filesystem::path> sources2 = {"lib1.cpp"};
+    std::vector<std::filesystem::path> const sources1 = {"main.cpp"};
+    std::vector<std::filesystem::path> const sources2 = {"lib1.cpp"};
 
     buildengine::BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
     buildengine::BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});
@@ -159,7 +158,7 @@ TEST(BuildTargetTest, getSourcesRecursively_CyclicDependencies_ReturnsUniqueSour
     target1.addDependency(target2);
     target2.addDependency(target1); // Create a cyclic dependency
 
-    auto all_sources = target1.getSourcesRecursively();
+    auto const all_sources = target1.getSourcesRecursively();
 
     ASSERT_EQ(all_sources.size(), 2);
     EXPECT_TRUE(checkContainsSource(all_sources, "main.cpp"));
@@ -170,21 +169,22 @@ TEST(BuildTargetTest, getSourcesRecursively_EmptyStructure_ReturnsEmptyVector)
 {
     buildengine::BuildTarget target("target", common::TargetType::Executable, {}, {}, {}, {}, {});
 
-    auto all_sources = target.getSourcesRecursively();
+    auto const all_sources = target.getSourcesRecursively();
     EXPECT_TRUE(all_sources.empty());
 }
 
 TEST(BuildTargetTest, getSystemLibrariesRecursively_FlatStructure_ReturnsAllLibraries)
 {
-    std::vector<std::string> libraries1 = {"lib1"};
-    std::vector<std::string> libraries2 = {"lib2"};
+    std::vector<std::string> const libraries1 = {"lib1"};
+    std::vector<std::string> const libraries2 = {"lib2"};
 
     buildengine::BuildTarget target1("target1", common::TargetType::Executable, {}, {}, libraries1, {}, {});
     buildengine::BuildTarget target2("target2", common::TargetType::Library, {}, {}, libraries2, {}, {});
 
     target1.addDependency(target2);
 
-    auto all_libraries = target1.getSystemLibrariesRecursively();
+    auto const all_libraries = target1.getSystemLibrariesRecursively();
+
     ASSERT_EQ(all_libraries.size(), 2);
     EXPECT_NE(std::find(all_libraries.begin(), all_libraries.end(), "lib1"), all_libraries.end());
     EXPECT_NE(std::find(all_libraries.begin(), all_libraries.end(), "lib2"), all_libraries.end());
@@ -192,9 +192,9 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_FlatStructure_ReturnsAllLibr
 
 TEST(BuildTargetTest, getSystemLibrariesRecursively_NestedStructure_ReturnsAllLibraries)
 {
-    std::vector<std::string> libraries1 = {"lib1"};
-    std::vector<std::string> libraries2 = {"lib2"};
-    std::vector<std::string> libraries3 = {"lib3"};
+    std::vector<std::string> const libraries1 = {"lib1"};
+    std::vector<std::string> const libraries2 = {"lib2"};
+    std::vector<std::string> const libraries3 = {"lib3"};
 
     buildengine::BuildTarget target1("target1", common::TargetType::Executable, {}, {}, libraries1, {}, {});
     buildengine::BuildTarget target2("target2", common::TargetType::Library, {}, {}, libraries2, {}, {});
@@ -203,7 +203,7 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_NestedStructure_ReturnsAllLi
     target1.addDependency(target2);
     target2.addDependency(target3);
 
-    auto all_libraries = target1.getSystemLibrariesRecursively();
+    auto const all_libraries = target1.getSystemLibrariesRecursively();
 
     ASSERT_EQ(all_libraries.size(), 3);
     EXPECT_NE(std::find(all_libraries.begin(), all_libraries.end(), "lib1"), all_libraries.end());
@@ -213,15 +213,15 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_NestedStructure_ReturnsAllLi
 
 TEST(BuildTargetTest, getSystemLibrariesRecursively_DuplicateLibraries_ReturnsUniqueLibraries)
 {
-    std::vector<std::string> libraries1 = {"lib1", "lib2"};
-    std::vector<std::string> libraries2 = {"lib2", "lib3"};
+    std::vector<std::string> const libraries1 = {"lib1", "lib2"};
+    std::vector<std::string> const libraries2 = {"lib2", "lib3"};
 
     buildengine::BuildTarget target1("target1", common::TargetType::Executable, {}, {}, libraries1, {}, {});
     buildengine::BuildTarget target2("target2", common::TargetType::Library, {}, {}, libraries2, {}, {});
 
     target1.addDependency(target2);
 
-    auto all_libraries = target1.getSystemLibrariesRecursively();
+    auto const all_libraries = target1.getSystemLibrariesRecursively();
 
     ASSERT_EQ(all_libraries.size(), 3);
     EXPECT_NE(std::find(all_libraries.begin(), all_libraries.end(), "lib1"), all_libraries.end());
@@ -231,10 +231,10 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_DuplicateLibraries_ReturnsUn
 
 TEST(BuildTargetTest, getSystemLibrariesRecursively_DiamondStructure_ReturnsUniqueLibraries)
 {
-    std::vector<std::string> libraries1 = {"lib1"};
-    std::vector<std::string> libraries2 = {"lib2"};
-    std::vector<std::string> libraries3 = {"lib3"};
-    std::vector<std::string> libraries4 = {"lib4"};
+    std::vector<std::string> const libraries1 = {"lib1"};
+    std::vector<std::string> const libraries2 = {"lib2"};
+    std::vector<std::string> const libraries3 = {"lib3"};
+    std::vector<std::string> const libraries4 = {"lib4"};
 
     buildengine::BuildTarget target1("target1", common::TargetType::Executable, {}, {}, libraries1, {}, {});
     buildengine::BuildTarget target2("target2", common::TargetType::Library, {}, {}, libraries2, {}, {});
@@ -246,7 +246,7 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_DiamondStructure_ReturnsUniq
     target2.addDependency(target4);
     target3.addDependency(target4);
 
-    auto all_libraries = target1.getSystemLibrariesRecursively();
+    auto const all_libraries = target1.getSystemLibrariesRecursively();
 
     ASSERT_EQ(all_libraries.size(), 4);
     EXPECT_NE(std::find(all_libraries.begin(), all_libraries.end(), "lib1"), all_libraries.end());
@@ -257,8 +257,8 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_DiamondStructure_ReturnsUniq
 
 TEST(BuildTargetTest, getSystemLibrariesRecursively_CyclicDependencies_ReturnsUniqueLibraries)
 {
-    std::vector<std::string> libraries1 = {"lib1"};
-    std::vector<std::string> libraries2 = {"lib2"};
+    std::vector<std::string> const libraries1 = {"lib1"};
+    std::vector<std::string> const libraries2 = {"lib2"};
 
     buildengine::BuildTarget target1("target1", common::TargetType::Executable, {}, {}, libraries1, {}, {});
     buildengine::BuildTarget target2("target2", common::TargetType::Library, {}, {}, libraries2, {}, {});
@@ -266,7 +266,7 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_CyclicDependencies_ReturnsUn
     target1.addDependency(target2);
     target2.addDependency(target1); // Create a cyclic dependency
 
-    auto all_libraries = target1.getSystemLibrariesRecursively();
+    auto const all_libraries = target1.getSystemLibrariesRecursively();
 
     ASSERT_EQ(all_libraries.size(), 2);
     EXPECT_NE(std::find(all_libraries.begin(), all_libraries.end(), "lib1"), all_libraries.end());
@@ -277,6 +277,7 @@ TEST(BuildTargetTest, getSystemLibrariesRecursively_EmptyStructure_ReturnsEmptyV
 {
     buildengine::BuildTarget target("target", common::TargetType::Executable, {}, {}, {}, {}, {});
 
-    auto all_libraries = target.getSystemLibrariesRecursively();
+    auto const all_libraries = target.getSystemLibrariesRecursively();
+
     EXPECT_TRUE(all_libraries.empty());
 }

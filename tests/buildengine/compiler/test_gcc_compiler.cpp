@@ -6,13 +6,13 @@ const buildengine::CompilerConfig example_config{"c++17"};
 
 TEST(GccCompilerTest, generateCompileCommand_NoFlagsNoIncludes_ReturnsCorrectCommand)
 {
-    buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {}, {}, {});
+    buildengine::GccCompiler const compiler(example_config);
+    buildengine::BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {}, {});
 
-    std::filesystem::path source_file = "main.cpp";
-    std::filesystem::path object_file = "main.o";
+    std::filesystem::path const source_file = "main.cpp";
+    std::filesystem::path const object_file = "main.o";
 
-    auto command = compiler.generateCompileCommand(source_file, object_file, target);
+    auto const command = compiler.generateCompileCommand(source_file, object_file, target);
 
     ASSERT_EQ(command.size(), 6);
     EXPECT_EQ(command[0], "g++");
@@ -25,14 +25,14 @@ TEST(GccCompilerTest, generateCompileCommand_NoFlagsNoIncludes_ReturnsCorrectCom
 
 TEST(GccCompilerTest, generateCompileCommand_WithCompileFlags_ReturnsCommandWithFlags)
 {
-    buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {}, {"-Wall", "-Wextra"},
+    buildengine::GccCompiler const compiler(example_config);
+    buildengine::BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {"-Wall", "-Wextra"},
                                     {});
 
-    std::filesystem::path source_file = "main.cpp";
-    std::filesystem::path object_file = "main.o";
+    std::filesystem::path const source_file = "main.cpp";
+    std::filesystem::path const object_file = "main.o";
 
-    auto command = compiler.generateCompileCommand(source_file, object_file, target);
+    auto const command = compiler.generateCompileCommand(source_file, object_file, target);
 
     ASSERT_EQ(command.size(), 8);
     EXPECT_EQ(command[0], "g++");
@@ -47,13 +47,13 @@ TEST(GccCompilerTest, generateCompileCommand_WithCompileFlags_ReturnsCommandWith
 
 TEST(GccCompilerTest, generateCompileCommand_WithIncludes_ReturnsCommandWithIncludes)
 {
-    buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {"include"}, {}, {}, {});
+    buildengine::GccCompiler const compiler(example_config);
+    buildengine::BuildTarget const target("test_target", common::TargetType::Executable, {}, {"include"}, {}, {}, {});
 
-    std::filesystem::path source_file = "main.cpp";
-    std::filesystem::path object_file = "main.o";
+    std::filesystem::path const source_file = "main.cpp";
+    std::filesystem::path const object_file = "main.o";
 
-    auto command = compiler.generateCompileCommand(source_file, object_file, target);
+    auto const command = compiler.generateCompileCommand(source_file, object_file, target);
 
     ASSERT_EQ(command.size(), 7);
     EXPECT_EQ(command[0], "g++");
@@ -67,14 +67,14 @@ TEST(GccCompilerTest, generateCompileCommand_WithIncludes_ReturnsCommandWithIncl
 
 TEST(GccCompilerTest, generateCompileCommand_WithCompileFlagsAndIncludes_ReturnsCommandWithFlagsAndIncludes)
 {
-    buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {"include"}, {},
+    buildengine::GccCompiler const compiler(example_config);
+    buildengine::BuildTarget const target("test_target", common::TargetType::Executable, {}, {"include"}, {},
                                     {"-Wall", "-Wextra"}, {});
 
-    std::filesystem::path source_file = "main.cpp";
-    std::filesystem::path object_file = "main.o";
+    std::filesystem::path const source_file = "main.cpp";
+    std::filesystem::path const object_file = "main.o";
 
-    auto command = compiler.generateCompileCommand(source_file, object_file, target);
+    auto const command = compiler.generateCompileCommand(source_file, object_file, target);
 
     ASSERT_EQ(command.size(), 9);
     EXPECT_EQ(command[0], "g++");
@@ -90,13 +90,13 @@ TEST(GccCompilerTest, generateCompileCommand_WithCompileFlagsAndIncludes_Returns
 
 TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsNoLibraries_ReturnsCorrectCommand)
 {
-    buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {}, {}, {});
+    buildengine::GccCompiler const compiler(example_config);
+    buildengine::BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {}, {});
 
-    std::vector<std::filesystem::path> object_files = {"main.o", "utils.o"};
-    std::filesystem::path output_file = "output_executable";
+    std::vector<std::filesystem::path> const object_files = {"main.o", "utils.o"};
+    std::filesystem::path const output_file = "output_executable";
 
-    auto command = compiler.generateLinkCommand(object_files, output_file, target);
+    auto const command = compiler.generateLinkCommand(object_files, output_file, target);
 
     ASSERT_EQ(command.size(), 5);
     EXPECT_EQ(command[0], "g++");
@@ -108,14 +108,14 @@ TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsNoLibraries_ReturnsCorrectC
 
 TEST(GccCompilerTest, generateLinkCommand_WithLinkFlagsNoLibraries_ReturnsCommandWithFlags)
 {
-    buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {}, {},
+    buildengine::GccCompiler const compiler(example_config);
+    buildengine::BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {},
                                     {"-fsanitize=address"});
 
-    std::vector<std::filesystem::path> object_files = {"main.o", "utils.o"};
-    std::filesystem::path output_file = "output";
+    std::vector<std::filesystem::path> const object_files = {"main.o", "utils.o"};
+    std::filesystem::path const output_file = "output";
 
-    auto command = compiler.generateLinkCommand(object_files, output_file, target);
+    auto const command = compiler.generateLinkCommand(object_files, output_file, target);
 
     ASSERT_EQ(command.size(), 6);
     EXPECT_EQ(command[0], "g++");
@@ -128,13 +128,13 @@ TEST(GccCompilerTest, generateLinkCommand_WithLinkFlagsNoLibraries_ReturnsComman
 
 TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsWithLibraries_ReturnsCommandWithLibraries)
 {
-    buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {"pthread"}, {}, {});
+    buildengine::GccCompiler const compiler(example_config);
+    buildengine::BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {"pthread"}, {}, {});
 
-    std::vector<std::filesystem::path> object_files = {"main.o", "utils.o"};
-    std::filesystem::path output_file = "output";
+    std::vector<std::filesystem::path> const object_files = {"main.o", "utils.o"};
+    std::filesystem::path const output_file = "output";
 
-    auto command = compiler.generateLinkCommand(object_files, output_file, target);
+    auto const command = compiler.generateLinkCommand(object_files, output_file, target);
 
     ASSERT_EQ(command.size(), 6);
     EXPECT_EQ(command[0], "g++");
@@ -147,17 +147,17 @@ TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsWithLibraries_ReturnsComman
 
 TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsWithNestedLibraries_ReturnsCommandWithAllLibraries)
 {
-    buildengine::GccCompiler compiler(example_config);
+    buildengine::GccCompiler const compiler(example_config);
 
     buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {"ncurses"}, {}, {});
-    buildengine::BuildTarget dependency("test_dependency", common::TargetType::Library, {}, {}, {"pthread"}, {}, {});
+    buildengine::BuildTarget const dependency("test_dependency", common::TargetType::Library, {}, {}, {"pthread"}, {}, {});
 
     target.addDependency(dependency);
 
-    std::vector<std::filesystem::path> object_files = {"main.o", "utils.o"};
-    std::filesystem::path output_file = "output";
+    std::vector<std::filesystem::path> const object_files = {"main.o", "utils.o"};
+    std::filesystem::path const output_file = "output";
 
-    auto command = compiler.generateLinkCommand(object_files, output_file, target);
+    auto const command = compiler.generateLinkCommand(object_files, output_file, target);
 
     ASSERT_EQ(command.size(), 7);
     EXPECT_EQ(command[0], "g++");
@@ -171,19 +171,19 @@ TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsWithNestedLibraries_Returns
 
 TEST(GccCompilerTest, generateLinkCommand_DeeplyNestedLibraries_LibraryOrderIsFromLeastToMostNested)
 {
-    buildengine::GccCompiler compiler(example_config);
+    buildengine::GccCompiler const compiler(example_config);
 
     buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {"A"}, {}, {});
     buildengine::BuildTarget dependency1("test_dependency1", common::TargetType::Library, {}, {}, {"B"}, {}, {});
-    buildengine::BuildTarget dependency2("test_dependency2", common::TargetType::Library, {}, {}, {"C"}, {}, {});
+    buildengine::BuildTarget const dependency2("test_dependency2", common::TargetType::Library, {}, {}, {"C"}, {}, {});
 
     dependency1.addDependency(dependency2);
     target.addDependency(dependency1);
 
-    std::vector<std::filesystem::path> object_files = {"main.o", "utils.o"};
-    std::filesystem::path output_file = "output";
+    std::vector<std::filesystem::path> const object_files = {"main.o", "utils.o"};
+    std::filesystem::path const output_file = "output";
 
-    auto command = compiler.generateLinkCommand(object_files, output_file, target);
+    auto const command = compiler.generateLinkCommand(object_files, output_file, target);
 
     ASSERT_EQ(command.size(), 8);
     EXPECT_EQ(command[0], "g++");
@@ -198,14 +198,14 @@ TEST(GccCompilerTest, generateLinkCommand_DeeplyNestedLibraries_LibraryOrderIsFr
 
 TEST(GccCompilerTest, generateLinkCommand_WithLinkFlagsWithLibraries_ReturnsCommandWithFlagsAndLibraries)
 {
-    buildengine::GccCompiler compiler(example_config);
-    buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {"pthread"}, {},
+    buildengine::GccCompiler const compiler(example_config);
+    buildengine::BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {"pthread"}, {},
                                     {"-fsanitize=address"});
 
-    std::vector<std::filesystem::path> object_files = {"main.o", "utils.o"};
-    std::filesystem::path output_file = "output";
+    std::vector<std::filesystem::path> const object_files = {"main.o", "utils.o"};
+    std::filesystem::path const output_file = "output";
 
-    auto command = compiler.generateLinkCommand(object_files, output_file, target);
+    auto const command = compiler.generateLinkCommand(object_files, output_file, target);
 
     ASSERT_EQ(command.size(), 7);
     EXPECT_EQ(command[0], "g++");
