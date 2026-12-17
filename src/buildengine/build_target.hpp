@@ -39,25 +39,25 @@ class BuildTarget
     [[nodiscard]] std::string_view getName() const;
     [[nodiscard]] common::TargetType getType() const;
 
-    [[nodiscard]] std::span<const std::filesystem::path> getSources() const;
-    [[nodiscard]] std::span<const std::filesystem::path> getIncludes() const;
+    [[nodiscard]] std::span<std::filesystem::path const> getSources() const;
+    [[nodiscard]] std::span<std::filesystem::path const> getIncludes() const;
 
-    [[nodiscard]] std::span<const std::reference_wrapper<const BuildTarget>> getDependencies() const;
+    [[nodiscard]] std::span<std::reference_wrapper<BuildTarget const> const> getDependencies() const;
 
     /**
      * @return References to system library names in a format like "pthread". The names do **not** include "-l".
      */
-    [[nodiscard]] std::span<const std::string> getSystemLibraries() const;
+    [[nodiscard]] std::span<std::string const> getSystemLibraries() const;
 
-    [[nodiscard]] std::span<const std::string> getCompileFlags() const;
-    [[nodiscard]] std::span<const std::string> getLinkFlags() const;
+    [[nodiscard]] std::span<std::string const> getCompileFlags() const;
+    [[nodiscard]] std::span<std::string const> getLinkFlags() const;
 
     /**
      * @brief Collects source files of this build target and all its dependencies recursively without duplicates.
      * @return References to source file paths.
      * @warning This assumes no cyclic dependencies are present - you must check this yourself beforehand.
      */
-    [[nodiscard]] std::vector<std::reference_wrapper<const std::filesystem::path>> getSourcesRecursively() const;
+    [[nodiscard]] std::vector<std::reference_wrapper<std::filesystem::path const>> getSourcesRecursively() const;
 
     /**
      * @brief Collects system libraries of this build target and all its dependencies recursively without duplicates.
@@ -73,7 +73,7 @@ class BuildTarget
      * BuildTarget won't change. In practice, this means that if you are storing BuildTargets in a vector, you cannot
      * modify the vector after using addDependencies(), as this may cause address changes.
      */
-    void addDependency(const BuildTarget& dependency);
+    void addDependency(BuildTarget const& dependency);
 
   private:
     std::string name_;
@@ -82,7 +82,7 @@ class BuildTarget
     std::vector<std::filesystem::path> sources_;
     std::vector<std::filesystem::path> includes_;
 
-    std::vector<std::reference_wrapper<const BuildTarget>> dependencies_;
+    std::vector<std::reference_wrapper<BuildTarget const>> dependencies_;
     std::vector<std::string> system_libraries_;
 
     std::vector<std::string> compile_flags_;
@@ -94,11 +94,11 @@ class BuildTarget
     // The below methods have `out` as an argument to prevent allocations
     // They also use pointers instead of reference_wrapper, because reference_wrapper isn't hashable
 
-    void collectSources(std::vector<std::reference_wrapper<const std::filesystem::path>>& out,
+    void collectSources(std::vector<std::reference_wrapper<std::filesystem::path const>>& out,
                         std::unordered_set<PathView>& seen, // Can't be a ptr, because it would compare addresses
-                        std::unordered_set<const BuildTarget*>& visited) const;
+                        std::unordered_set<BuildTarget const*>& visited) const;
 
     void collectSystemLibraries(std::vector<std::string_view>& out, std::unordered_set<std::string_view>& seen,
-                                std::unordered_set<const BuildTarget*>& visited) const;
+                                std::unordered_set<BuildTarget const*>& visited) const;
 };
 } // namespace buildengine

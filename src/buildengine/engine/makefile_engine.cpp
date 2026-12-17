@@ -20,11 +20,11 @@ MakefileEngine::MakefileEngine(EngineConfig config, std::unique_ptr<AbstractComp
 {
 }
 
-void MakefileEngine::build(std::span<const BuildTarget> targets)
+void MakefileEngine::build(std::span<BuildTarget const> targets)
 {
     generateHeader();
 
-    for (const auto& target : targets)
+    for (auto const& target : targets)
     {
         generateRules(target);
     }
@@ -37,12 +37,12 @@ void MakefileEngine::generateHeader()
     output_stream_.get() << "clean:\n\trm -rf " << getConfig().build_path.string() << "\n\n";
 }
 
-void MakefileEngine::generateRules(const BuildTarget& target)
+void MakefileEngine::generateRules(BuildTarget const& target)
 {
-    for (const auto& source_file : target.getSources())
+    for (auto const& source_file : target.getSources())
     {
-        const std::filesystem::path object_file = objectFileFromSource(source_file);
-        const auto command = joinStrings(getCompiler().generateCompileCommand(source_file, object_file, target), " ");
+        std::filesystem::path const object_file = objectFileFromSource(source_file);
+        auto const command = joinStrings(getCompiler().generateCompileCommand(source_file, object_file, target), " ");
 
         output_stream_.get() << object_file.string() << ": " << source_file.string() << "\n";
         output_stream_.get() << "\t" << command << "\n\n";
@@ -52,17 +52,17 @@ void MakefileEngine::generateRules(const BuildTarget& target)
     {
         std::vector<std::filesystem::path> object_files;
 
-        for (const auto& source_file : target.getSourcesRecursively())
+        for (auto const& source_file : target.getSourcesRecursively())
         {
             object_files.push_back(objectFileFromSource(source_file));
         }
 
-        const auto target_path = getConfig().build_path / target.getName();
+        auto target_path = getConfig().build_path / target.getName();
 
         output_stream_.get() << "all: " << target_path.string() << "\n";
         output_stream_.get() << target_path.string() << ":";
 
-        for (const auto& object_file : object_files)
+        for (auto const& object_file : object_files)
         {
             output_stream_.get() << " " << object_file.string();
         }
@@ -73,7 +73,7 @@ void MakefileEngine::generateRules(const BuildTarget& target)
     }
 }
 
-std::string MakefileEngine::joinStrings(std::span<const std::string> strings, std::string_view separator)
+std::string MakefileEngine::joinStrings(std::span<std::string const> strings, std::string_view separator)
 {
     size_t string_size = separator.size() * (strings.size() - 1);
     for (const auto& str : strings)

@@ -26,41 +26,41 @@ common::TargetType BuildTarget::getType() const
     return type_;
 }
 
-std::span<const std::filesystem::path> BuildTarget::getSources() const
+std::span<std::filesystem::path const> BuildTarget::getSources() const
 {
     return sources_;
 }
 
-std::span<const std::filesystem::path> BuildTarget::getIncludes() const
+std::span<std::filesystem::path const> BuildTarget::getIncludes() const
 {
     return includes_;
 }
 
-std::span<const std::reference_wrapper<const BuildTarget>> BuildTarget::getDependencies() const
+std::span<std::reference_wrapper<BuildTarget const> const> BuildTarget::getDependencies() const
 {
     return dependencies_;
 }
 
-std::span<const std::string> BuildTarget::getSystemLibraries() const
+std::span<std::string const> BuildTarget::getSystemLibraries() const
 {
     return system_libraries_;
 }
 
-std::span<const std::string> BuildTarget::getCompileFlags() const
+std::span<std::string const> BuildTarget::getCompileFlags() const
 {
     return compile_flags_;
 }
 
-std::span<const std::string> BuildTarget::getLinkFlags() const
+std::span<std::string const> BuildTarget::getLinkFlags() const
 {
     return link_flags_;
 }
 
-std::vector<std::reference_wrapper<const std::filesystem::path>> BuildTarget::getSourcesRecursively() const
+std::vector<std::reference_wrapper<std::filesystem::path const>> BuildTarget::getSourcesRecursively() const
 {
-    std::vector<std::reference_wrapper<const std::filesystem::path>> all_sources{};
+    std::vector<std::reference_wrapper<std::filesystem::path const>> all_sources{};
     std::unordered_set<PathView> seen{};
-    std::unordered_set<const BuildTarget*> visited{};
+    std::unordered_set<BuildTarget const*> visited{};
 
     collectSources(all_sources, seen, visited);
 
@@ -71,28 +71,28 @@ std::vector<std::string_view> BuildTarget::getSystemLibrariesRecursively() const
 {
     std::vector<std::string_view> all_libraries{};
     std::unordered_set<std::string_view> seen{};
-    std::unordered_set<const BuildTarget*> visited{};
+    std::unordered_set<BuildTarget const*> visited{};
 
     collectSystemLibraries(all_libraries, seen, visited);
 
     return all_libraries;
 }
 
-void BuildTarget::addDependency(const BuildTarget& dependency)
+void BuildTarget::addDependency(BuildTarget const& dependency)
 {
     dependencies_.emplace_back(dependency);
 }
 
-void BuildTarget::collectSources(std::vector<std::reference_wrapper<const std::filesystem::path>>& out,
+void BuildTarget::collectSources(std::vector<std::reference_wrapper<std::filesystem::path const>>& out,
                                  std::unordered_set<PathView>& seen,
-                                 std::unordered_set<const BuildTarget*>& visited) const
+                                 std::unordered_set<BuildTarget const*>& visited) const
 {
     if (!visited.insert(this).second)
     {
         return;
     }
 
-    for (const auto& source : sources_)
+    for (auto const& source : sources_)
     {
         if (seen.insert(source.native()).second)
         {
@@ -100,21 +100,21 @@ void BuildTarget::collectSources(std::vector<std::reference_wrapper<const std::f
         }
     }
 
-    for (const auto& dependency : dependencies_)
+    for (auto const& dependency : dependencies_)
     {
         dependency.get().collectSources(out, seen, visited);
     }
 }
 
 void BuildTarget::collectSystemLibraries(std::vector<std::string_view>& out, std::unordered_set<std::string_view>& seen,
-                                         std::unordered_set<const BuildTarget*>& visited) const
+                                         std::unordered_set<BuildTarget const*>& visited) const
 {
     if (!visited.insert(this).second)
     {
         return;
     }
 
-    for (const auto& system_library : system_libraries_)
+    for (auto const& system_library : system_libraries_)
     {
         if (seen.insert(system_library).second)
         {
@@ -122,7 +122,7 @@ void BuildTarget::collectSystemLibraries(std::vector<std::string_view>& out, std
         }
     }
 
-    for (const auto& dependency : dependencies_)
+    for (auto const& dependency : dependencies_)
     {
         dependency.get().collectSystemLibraries(out, seen, visited);
     }
