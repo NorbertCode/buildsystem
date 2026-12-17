@@ -108,4 +108,18 @@ void Orchestrator::setupBuildTargets(std::span<TargetData const> targets)
         }
     }
 }
+
+std::vector<TargetData> Orchestrator::reorderTargets(std::vector<TargetData>& targets,
+                                                     std::vector<graphgenerator::NodeId> const& order)
+{
+    std::vector<TargetData> ordered;
+    ordered.reserve(order.size());
+
+    for (auto const idx : order)
+    {
+        ordered.push_back(std::move(targets[idx]));
+    }
+
+    return ordered;
+}
 } // namespace orchestrator
