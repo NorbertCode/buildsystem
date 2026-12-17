@@ -1,10 +1,6 @@
 #pragma once
-#include "sort_algorithm.hpp"
-#include "target_type.hpp"
 #include <cstddef>
-#include <filesystem>
 #include <span>
-#include <string>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
@@ -12,37 +8,6 @@
 namespace graphgenerator
 {
 using NodeId = std::size_t;
-
-/**
- * @brief Lightweight structure that contains information about targets of Build System - any library, executable, etc.
- *
- * Represents any target. Contains its source files, includes, dependencies, libraries and flags.
- *
- * In later stages of Build System work pipeline is converted to class BuildTarget.
- * It is used here for the purpose of linking dependencies from includes, creating dependency graph
- * and sorting it topologically.
- */
-struct TargetNode
-{
-    /**
-     * @brief TargetNode fields.
-     *
-     * @param name Unique target name
-     * @param type Target type (executable or library)
-     * @param sources Paths to the target's source files
-     * @param includes Paths to the target's includes
-     * @param system_libraries System library names (for example: "pthread", without "-l")
-     * @param compile_flags Compilation flags (for example: "-Wall")
-     * @param link_flags Linking flags
-     */
-    std::string name;
-    common::TargetType type;
-    std::vector<std::filesystem::path> sources;
-    std::vector<std::filesystem::path> includes;
-    std::vector<std::string> system_libraries;
-    std::vector<std::string> compile_flags;
-    std::vector<std::string> link_flags;
-};
 
 /**
  * @brief Dependency graph of the building project made of its listed targets.
@@ -98,8 +63,8 @@ class DependencyGraph
  * @param dependencies_list Vector of dependencies between targets given by the Python config.
  * @param algorithm Determines which algorithm will be used in topological sort - Kahn is used by default.
  */
-[[nodiscard]] std::vector<TargetNode> processDependencyGraph(
-    std::vector<TargetNode>& targets_list, std::vector<std::pair<std::string_view, std::string_view>> dependencies_list,
-    SortAlgorithm algorithm = SortAlgorithm::Kahn);
+// [[nodiscard]] std::vector<TargetNode> processDependencyGraph(
+//     std::vector<TargetNode>& targets_list, std::vector<std::pair<std::string_view, std::string_view>>
+//     dependencies_list, SortAlgorithm algorithm = SortAlgorithm::Kahn);
 
 } // namespace graphgenerator
