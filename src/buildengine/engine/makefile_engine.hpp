@@ -9,6 +9,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace buildengine
 {
@@ -35,8 +36,11 @@ class MakefileEngine : public AbstractEngine
   private:
     std::reference_wrapper<std::ostream> output_stream_;
 
+    std::vector<std::filesystem::path> executables_; // Keeps track of executables to add to make clean
+
     void generateHeader();
     void generateRules(const BuildTarget& target);
+    void generateCleanRule(std::span<std::filesystem::path const> additional_files);
 
     [[nodiscard]] std::filesystem::path objectFileFromSource(const std::filesystem::path& source_file) const;
     [[nodiscard]] std::filesystem::path executableFileFromTarget(BuildTarget const& target) const;

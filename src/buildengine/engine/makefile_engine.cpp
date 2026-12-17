@@ -22,19 +22,27 @@ MakefileEngine::MakefileEngine(EngineConfig config, std::unique_ptr<AbstractComp
 
 void MakefileEngine::build(std::span<const BuildTarget> targets)
 {
+    executables_.clear();
+
     generateHeader();
 
     for (const auto& target : targets)
     {
         generateRules(target);
+
+        if (target.getType() == common::TargetType::Executable)
+        {
+            executables_.push_back(executableFileFromTarget(target));
+        }
     }
+
+    generateCleanRule(executables_);
 }
 
 void MakefileEngine::generateHeader()
 {
     output_stream_.get() << ".DEFAULT_GOAL := all\n";
     output_stream_.get() << ".PHONY: all clean\n\n";
-    output_stream_.get() << "clean:\n\trm -rf " << getConfig().build_path.string() << "\n\n";
 }
 
 void MakefileEngine::generateRules(const BuildTarget& target)
@@ -105,5 +113,17 @@ std::filesystem::path MakefileEngine::objectFileFromSource(const std::filesystem
 std::filesystem::path MakefileEngine::executableFileFromTarget(BuildTarget const& target) const
 {
     return getConfig().build_path / target.getName();
+}
+
+void MakefileEngine::generateCleanRule(std::span<std::filesystem::path const> additional_files)
+{
+    output_stream_.get() << "clean:\n\trm -rf " << getConfig().build_path.string() << "/*.o";
+
+    for (auto const& file : additional_files)
+    {
+        output_stream_.get() << " " << file.string();
+    }
+
+    output_stream_.get() << "\n\n";
 }
 } // namespace buildengine
