@@ -63,11 +63,10 @@ class Orchestrator
     void build();
 
     /**
-     * @brief Function that reorders vector of TargetNodes accordingingly to topological sorting result.
-     * @return Ordered targets list
+     * @brief Function that reorders vector of TargetData accordingingly to topological sorting result.
+     *
      */
-    [[nodiscard]] static std::vector<TargetData> reorderTargets(std::vector<TargetData>& targets,
-                                                                std::vector<graphgenerator::NodeId> const& order);
+    static void reorderTargets(std::vector<TargetData>& targets, std::vector<graphgenerator::NodeId> const& order);
 
   private:
     graphgenerator::DependencyGraph dag_;

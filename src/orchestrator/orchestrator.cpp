@@ -58,11 +58,13 @@ void Orchestrator::build()
 
     setupDependencyGraph(targets_);
 
-    if (graphgenerator::sortNodes(dag_).has_cycle)
+    auto sort_result = graphgenerator::sortNodes(dag_);
+    if (sort_result.has_cycle)
     {
         throw std::runtime_error("Error: Detected cyclic dependencies.");
     }
 
+    reorderTargets(targets_, sort_result.sorted_nodes);
     setupBuildTargets(targets_);
 
     engine_->build(build_targets_);
@@ -109,8 +111,7 @@ void Orchestrator::setupBuildTargets(std::span<TargetData const> targets)
     }
 }
 
-std::vector<TargetData> Orchestrator::reorderTargets(std::vector<TargetData>& targets,
-                                                     std::vector<graphgenerator::NodeId> const& order)
+void Orchestrator::reorderTargets(std::vector<TargetData>& targets, std::vector<graphgenerator::NodeId> const& order)
 {
     std::vector<TargetData> ordered;
     ordered.reserve(order.size());
@@ -120,6 +121,6 @@ std::vector<TargetData> Orchestrator::reorderTargets(std::vector<TargetData>& ta
         ordered.push_back(std::move(targets[idx]));
     }
 
-    return ordered;
+    targets = ordered;
 }
 } // namespace orchestrator
