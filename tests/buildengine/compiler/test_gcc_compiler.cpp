@@ -2,7 +2,7 @@
 #include "compiler/gcc_compiler.hpp"
 #include <gtest/gtest.h>
 
-const buildengine::CompilerConfig example_config{"c++17"};
+buildengine::CompilerConfig const example_config{"c++17"};
 
 TEST(GccCompilerTest, generateCompileCommand_NoFlagsNoIncludes_ReturnsCorrectCommand)
 {
