@@ -29,6 +29,11 @@ class MakefileEngine : public AbstractEngine
      * Writes the generated Makefile to the output stream provided in the constructor. The generated Makefile provides
      * phonies for `all` and `clean`, as well as rules for compiling all source files and linking all executables.
      *
+     * Each source file of each target is compiled using commands like `gcc -c`. Only executables link all their object
+     * files (including object files of recursive dependencies).
+     *
+     * The `clean` rule removes all object files and executable files from the build directory.
+     *
      * @param targets Collection of BuildTarget to build.
      */
     void build(std::span<const BuildTarget> targets) override;
