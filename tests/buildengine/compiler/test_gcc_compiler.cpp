@@ -26,8 +26,8 @@ TEST(GccCompilerTest, generateCompileCommand_NoFlagsNoIncludes_ReturnsCorrectCom
 TEST(GccCompilerTest, generateCompileCommand_WithCompileFlags_ReturnsCommandWithFlags)
 {
     buildengine::GccCompiler const compiler(example_config);
-    buildengine::BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {"-Wall", "-Wextra"},
-                                    {});
+    buildengine::BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {},
+                                          {"-Wall", "-Wextra"}, {});
 
     std::filesystem::path const source_file = "main.cpp";
     std::filesystem::path const object_file = "main.o";
@@ -69,7 +69,7 @@ TEST(GccCompilerTest, generateCompileCommand_WithCompileFlagsAndIncludes_Returns
 {
     buildengine::GccCompiler const compiler(example_config);
     buildengine::BuildTarget const target("test_target", common::TargetType::Executable, {}, {"include"}, {},
-                                    {"-Wall", "-Wextra"}, {});
+                                          {"-Wall", "-Wextra"}, {});
 
     std::filesystem::path const source_file = "main.cpp";
     std::filesystem::path const object_file = "main.o";
@@ -110,7 +110,7 @@ TEST(GccCompilerTest, generateLinkCommand_WithLinkFlagsNoLibraries_ReturnsComman
 {
     buildengine::GccCompiler const compiler(example_config);
     buildengine::BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {},
-                                    {"-fsanitize=address"});
+                                          {"-fsanitize=address"});
 
     std::vector<std::filesystem::path> const object_files = {"main.o", "utils.o"};
     std::filesystem::path const output_file = "output";
@@ -150,7 +150,8 @@ TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsWithNestedLibraries_Returns
     buildengine::GccCompiler const compiler(example_config);
 
     buildengine::BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {"ncurses"}, {}, {});
-    buildengine::BuildTarget const dependency("test_dependency", common::TargetType::Library, {}, {}, {"pthread"}, {}, {});
+    buildengine::BuildTarget const dependency("test_dependency", common::TargetType::Library, {}, {}, {"pthread"}, {},
+                                              {});
 
     target.addDependency(dependency);
 
@@ -200,7 +201,7 @@ TEST(GccCompilerTest, generateLinkCommand_WithLinkFlagsWithLibraries_ReturnsComm
 {
     buildengine::GccCompiler const compiler(example_config);
     buildengine::BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {"pthread"}, {},
-                                    {"-fsanitize=address"});
+                                          {"-fsanitize=address"});
 
     std::vector<std::filesystem::path> const object_files = {"main.o", "utils.o"};
     std::filesystem::path const output_file = "output";

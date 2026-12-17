@@ -7,9 +7,8 @@
 bool checkContainsSource(std::vector<std::reference_wrapper<std::filesystem::path const>> const& sources,
                          std::filesystem::path const& source)
 {
-    return std::any_of(
-        sources.begin(), sources.end(),
-        [&source](std::filesystem::path const& src) { return src == source; });
+    return std::any_of(sources.begin(), sources.end(),
+                       [&source](std::filesystem::path const& src) { return src == source; });
 }
 
 TEST(BuildTargetTest, Initialization_GettersReturnCorrectValues)
