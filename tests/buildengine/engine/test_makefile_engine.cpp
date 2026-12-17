@@ -49,7 +49,7 @@ TEST_F(MakefileEngineTest, build_NoTargets_GeneratesOnlyHeader)
     std::vector<BuildTarget> targets;
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf build\n\n";
+                                  "clean:\n\trm -rf build/*.o\n\n";
 
     engine->build(targets);
 
@@ -62,12 +62,12 @@ TEST_F(MakefileEngineTest, build_SingleExecutableSingleSource_GeneratesCorrectMa
         BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {})};
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf build\n\n"
                                   "build/main.o: main.cpp\n"
                                   "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
                                   "all: build/main\n"
                                   "build/main: build/main.o\n"
-                                  "\tg++ build/main.o -o build/main\n\n";
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
 
     engine->build(targets);
 
@@ -80,14 +80,14 @@ TEST_F(MakefileEngineTest, build_SingleExecutableMultipleSources_GeneratesMultip
         BuildTarget("main", common::TargetType::Executable, {"main.cpp", "utils.cpp"}, {}, {}, {}, {})};
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf build\n\n"
                                   "build/main.o: main.cpp\n"
                                   "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
                                   "build/utils.o: utils.cpp\n"
                                   "\tg++ -std=c++17 -c utils.cpp -o build/utils.o\n\n"
                                   "all: build/main\n"
                                   "build/main: build/main.o build/utils.o\n"
-                                  "\tg++ build/main.o build/utils.o -o build/main\n\n";
+                                  "\tg++ build/main.o build/utils.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
 
     engine->build(targets);
 
@@ -102,7 +102,6 @@ TEST_F(MakefileEngineTest, build_MultipleExecutablesSingleSource_GeneratesMultip
 
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf build\n\n"
                                   "build/main1.o: main1.cpp\n"
                                   "\tg++ -std=c++17 -c main1.cpp -o build/main1.o\n\n"
                                   "all: build/main1\n"
@@ -112,7 +111,8 @@ TEST_F(MakefileEngineTest, build_MultipleExecutablesSingleSource_GeneratesMultip
                                   "\tg++ -std=c++17 -c main2.cpp -o build/main2.o\n\n"
                                   "all: build/main2\n"
                                   "build/main2: build/main2.o\n"
-                                  "\tg++ build/main2.o -o build/main2\n\n";
+                                  "\tg++ build/main2.o -o build/main2\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main1 build/main2\n\n";
 
     engine->build(targets);
 
@@ -128,7 +128,6 @@ TEST_F(MakefileEngineTest,
 
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf build\n\n"
                                   "build/main1.o: main1.cpp\n"
                                   "\tg++ -std=c++17 -c main1.cpp -o build/main1.o\n\n"
                                   "build/utils1.o: utils1.cpp\n"
@@ -142,7 +141,8 @@ TEST_F(MakefileEngineTest,
                                   "\tg++ -std=c++17 -c utils2.cpp -o build/utils2.o\n\n"
                                   "all: build/main2\n"
                                   "build/main2: build/main2.o build/utils2.o\n"
-                                  "\tg++ build/main2.o build/utils2.o -o build/main2\n\n";
+                                  "\tg++ build/main2.o build/utils2.o -o build/main2\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main1 build/main2\n\n";
 
     engine->build(targets);
 
@@ -160,14 +160,14 @@ TEST_F(MakefileEngineTest, build_ExecutableWithDependencies_PropagatesDependenci
 
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf build\n\n"
                                   "build/lib.o: lib.cpp\n"
                                   "\tg++ -std=c++17 -c lib.cpp -o build/lib.o\n\n"
                                   "build/main.o: main.cpp\n"
                                   "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
                                   "all: build/main\n"
                                   "build/main: build/main.o build/lib.o\n"
-                                  "\tg++ build/main.o build/lib.o -o build/main\n\n";
+                                  "\tg++ build/main.o build/lib.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
 
     engine->build(targets);
 
@@ -187,7 +187,6 @@ TEST_F(MakefileEngineTest, build_ExecutableWithRecursiveDependencies_PropagatesA
 
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf build\n\n"
                                   "build/lib1.o: lib1.cpp\n"
                                   "\tg++ -std=c++17 -c lib1.cpp -o build/lib1.o\n\n"
                                   "build/lib2.o: lib2.cpp\n"
@@ -196,7 +195,8 @@ TEST_F(MakefileEngineTest, build_ExecutableWithRecursiveDependencies_PropagatesA
                                   "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
                                   "all: build/main\n"
                                   "build/main: build/main.o build/lib2.o build/lib1.o\n"
-                                  "\tg++ build/main.o build/lib2.o build/lib1.o -o build/main\n\n";
+                                  "\tg++ build/main.o build/lib2.o build/lib1.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
 
     engine->build(targets);
 
@@ -212,11 +212,11 @@ TEST_F(MakefileEngineTest, build_OnlyLibraries_GeneratesCompileRulesWithoutLinki
 
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf build\n\n"
                                   "build/lib1.o: lib1.cpp\n"
                                   "\tg++ -std=c++17 -c lib1.cpp -o build/lib1.o\n\n"
                                   "build/lib2.o: lib2.cpp\n"
-                                  "\tg++ -std=c++17 -c lib2.cpp -o build/lib2.o\n\n";
+                                  "\tg++ -std=c++17 -c lib2.cpp -o build/lib2.o\n\n"
+                                  "clean:\n\trm -rf build/*.o\n\n";
 
     engine->build(targets);
 
@@ -239,7 +239,6 @@ TEST_F(MakefileEngineTest, build_DiamondDependencies_GeneratesOnlyUniqueRules)
 
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf build\n\n"
                                   "build/common_lib.o: common_lib.cpp\n"
                                   "\tg++ -std=c++17 -c common_lib.cpp -o build/common_lib.o\n\n"
                                   "build/lib1.o: lib1.cpp\n"
@@ -250,7 +249,8 @@ TEST_F(MakefileEngineTest, build_DiamondDependencies_GeneratesOnlyUniqueRules)
                                   "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
                                   "all: build/main\n"
                                   "build/main: build/main.o build/lib1.o build/common_lib.o build/lib2.o\n"
-                                  "\tg++ build/main.o build/lib1.o build/common_lib.o build/lib2.o -o build/main\n\n";
+                                  "\tg++ build/main.o build/lib1.o build/common_lib.o build/lib2.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
 
     engine->build(targets);
 
@@ -265,12 +265,12 @@ TEST_F(MakefileEngineTest, build_ExecutableWithCompileFlags_GeneratesCompileComm
 
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf build\n\n"
                                   "build/main.o: main.cpp\n"
                                   "\tg++ -std=c++17 -O2 -Wall -c main.cpp -o build/main.o\n\n"
                                   "all: build/main\n"
                                   "build/main: build/main.o\n"
-                                  "\tg++ build/main.o -o build/main\n\n";
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
 
     engine->build(targets);
 
@@ -285,12 +285,12 @@ TEST_F(MakefileEngineTest, build_ExecutableWithLinkFlags_GeneratesLinkCommandWit
 
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf build\n\n"
                                   "build/main.o: main.cpp\n"
                                   "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
                                   "all: build/main\n"
                                   "build/main: build/main.o\n"
-                                  "\tg++ -pthread build/main.o -o build/main\n\n";
+                                  "\tg++ -pthread build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
 
     engine->build(targets);
 
@@ -308,14 +308,14 @@ TEST_F(MakefileEngineTest, build_NestedStructureWithIncludes_AddsIncludePathsToC
 
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf build\n\n"
                                   "build/lib.o: lib.cpp\n"
                                   "\tg++ -std=c++17 -Iinclude/lib -c lib.cpp -o build/lib.o\n\n"
                                   "build/main.o: main.cpp\n"
                                   "\tg++ -std=c++17 -Iinclude/main -c main.cpp -o build/main.o\n\n"
                                   "all: build/main\n"
                                   "build/main: build/main.o build/lib.o\n"
-                                  "\tg++ build/main.o build/lib.o -o build/main\n\n";
+                                  "\tg++ build/main.o build/lib.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
 
     engine->build(targets);
 
@@ -333,14 +333,14 @@ TEST_F(MakefileEngineTest, build_NestedStructureWithSystemLibraries_PropagatesSy
 
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf build\n\n"
                                   "build/lib.o: lib.cpp\n"
                                   "\tg++ -std=c++17 -c lib.cpp -o build/lib.o\n\n"
                                   "build/main.o: main.cpp\n"
                                   "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
                                   "all: build/main\n"
                                   "build/main: build/main.o build/lib.o\n"
-                                  "\tg++ build/main.o build/lib.o -o build/main -lncurses -lpthread\n\n";
+                                  "\tg++ build/main.o build/lib.o -o build/main -lncurses -lpthread\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
 
     engine->build(targets);
 
@@ -359,12 +359,12 @@ TEST_F(MakefileEngineTest, build_CustomEngineBuildPath_GeneratesMakefileWithCust
 
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf custom_build\n\n"
                                   "custom_build/main.o: main.cpp\n"
                                   "\tg++ -std=c++17 -c main.cpp -o custom_build/main.o\n\n"
                                   "all: custom_build/main\n"
                                   "custom_build/main: custom_build/main.o\n"
-                                  "\tg++ custom_build/main.o -o custom_build/main\n\n";
+                                  "\tg++ custom_build/main.o -o custom_build/main\n\n"
+                                  "clean:\n\trm -rf custom_build/*.o custom_build/main\n\n";
 
     engine->build(targets);
 
@@ -383,12 +383,12 @@ TEST_F(MakefileEngineTest, build_CustomCompilerCppStandard_GeneratesCompileComma
 
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
-                                  "clean:\n\trm -rf build\n\n"
                                   "build/main.o: main.cpp\n"
                                   "\tg++ -std=c++20 -c main.cpp -o build/main.o\n\n"
                                   "all: build/main\n"
                                   "build/main: build/main.o\n"
-                                  "\tg++ build/main.o -o build/main\n\n";
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
 
     engine->build(targets);
 
