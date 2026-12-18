@@ -1,9 +1,7 @@
 #include "dependency_graph.hpp"
-#include "lexer/lexer.hpp"
 #include "topologicalsort/topological_sort.hpp"
 #include <algorithm>
 #include <cstddef>
-#include <iterator>
 #include <stdexcept>
 #include <string_view>
 #include <utility>
@@ -53,7 +51,7 @@ int DependencyGraph::getNodeInDegree(NodeId target_index) const
     return in_degrees_[target_index];
 }
 
-std::span<const NodeId> DependencyGraph::getNodeDependents(NodeId target_index) const
+std::span<NodeId const> DependencyGraph::getNodeDependents(NodeId target_index) const
 {
     return dependents_[target_index];
 }

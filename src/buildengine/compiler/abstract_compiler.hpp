@@ -28,8 +28,8 @@ class AbstractCompiler
 
     virtual ~AbstractCompiler() = default;
 
-    AbstractCompiler(const AbstractCompiler&) = default;
-    AbstractCompiler& operator=(const AbstractCompiler&) = default;
+    AbstractCompiler(AbstractCompiler const&) = default;
+    AbstractCompiler& operator=(AbstractCompiler const&) = default;
 
     AbstractCompiler(AbstractCompiler&&) = default;
     AbstractCompiler& operator=(AbstractCompiler&&) = default;
@@ -53,9 +53,9 @@ class AbstractCompiler
      *               dependencies, flags, etc.
      * @return Vector of arguments for the compiler commmand, with the first one being the name of the compiler.
      */
-    [[nodiscard]] virtual std::vector<std::string> generateCompileCommand(const std::filesystem::path& source_file,
-                                                                          const std::filesystem::path& object_file,
-                                                                          const BuildTarget& target) const = 0;
+    [[nodiscard]] virtual std::vector<std::string> generateCompileCommand(std::filesystem::path const& source_file,
+                                                                          std::filesystem::path const& object_file,
+                                                                          BuildTarget const& target) const = 0;
 
     /**
      * @brief Generates a linker command for the given target.
@@ -69,11 +69,11 @@ class AbstractCompiler
      * @return Vector of arguments for the compiler link commmand, with the first one being the name of the compiler.
      */
     [[nodiscard]] virtual std::vector<std::string> generateLinkCommand(
-        std::span<const std::filesystem::path> object_files, const std::filesystem::path& output_file,
-        const BuildTarget& target) const = 0;
+        std::span<std::filesystem::path const> object_files, std::filesystem::path const& output_file,
+        BuildTarget const& target) const = 0;
 
   protected:
-    [[nodiscard]] const CompilerConfig& getConfig() const
+    [[nodiscard]] CompilerConfig const& getConfig() const
     {
         return config_;
     };

@@ -36,7 +36,7 @@ class MakefileEngine : public AbstractEngine
      *
      * @param targets Collection of BuildTarget to build.
      */
-    void build(std::span<const BuildTarget> targets) override;
+    void build(std::span<BuildTarget const> targets) override;
 
   private:
     std::reference_wrapper<std::ostream> output_stream_;
@@ -50,6 +50,6 @@ class MakefileEngine : public AbstractEngine
     [[nodiscard]] std::filesystem::path objectFileFromSource(const std::filesystem::path& source_file) const;
     [[nodiscard]] std::filesystem::path executableFileFromTarget(BuildTarget const& target) const;
 
-    static std::string joinStrings(std::span<const std::string> strings, std::string_view separator);
+    static std::string joinStrings(std::span<std::string const> strings, std::string_view separator);
 };
 } // namespace buildengine
