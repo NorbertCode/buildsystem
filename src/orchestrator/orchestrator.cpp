@@ -23,8 +23,8 @@ void Orchestrator::initProject(std::string_view cpp_standard, std::string_view b
 {
     // TODO: Make it so the compiler and output stream are not hard-coded
 
-    const buildengine::CompilerConfig compiler_config = {.cpp_standard = std::string(cpp_standard)};
-    const buildengine::EngineConfig engine_config = {.build_path = build_path};
+    buildengine::CompilerConfig const compiler_config = {.cpp_standard = std::string(cpp_standard)};
+    buildengine::EngineConfig const engine_config = {.build_path = build_path};
 
     std::unique_ptr<buildengine::AbstractCompiler> compiler =
         std::make_unique<buildengine::GccCompiler>(compiler_config);
@@ -37,7 +37,7 @@ void Orchestrator::createTarget(std::string name, common::TargetType type, std::
                                 std::vector<std::string> system_libraries, std::vector<std::string> compile_flags,
                                 std::vector<std::string> link_flags)
 {
-    const TargetData target = {.name = std::move(name),
+    TargetData const target = {.name = std::move(name),
                                .type = type,
                                .sources = std::move(sources),
                                .includes = std::move(includes),
@@ -103,7 +103,7 @@ void Orchestrator::setupBuildTargets(std::span<TargetData const> targets)
     {
         for (auto const& dependency : targets[i].dependency_names)
         {
-            const auto dependency_index = build_target_lut.at(dependency);
+            auto const dependency_index = build_target_lut.at(dependency);
             build_targets_[i].addDependency(build_targets_[dependency_index]);
         }
     }

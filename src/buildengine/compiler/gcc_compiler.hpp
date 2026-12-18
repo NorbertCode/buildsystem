@@ -18,13 +18,13 @@ class GccCompiler : public AbstractCompiler
 
     [[nodiscard]] std::string_view getName() const override;
 
-    [[nodiscard]] std::vector<std::string> generateCompileCommand(const std::filesystem::path& source_file,
-                                                                  const std::filesystem::path& object_file,
-                                                                  const BuildTarget& target) const override;
+    [[nodiscard]] std::vector<std::string> generateCompileCommand(std::filesystem::path const& source_file,
+                                                                  std::filesystem::path const& object_file,
+                                                                  BuildTarget const& target) const override;
 
-    [[nodiscard]] std::vector<std::string> generateLinkCommand(std::span<const std::filesystem::path> object_files,
-                                                               const std::filesystem::path& output_file,
-                                                               const BuildTarget& target) const override;
+    [[nodiscard]] std::vector<std::string> generateLinkCommand(std::span<std::filesystem::path const> object_files,
+                                                               std::filesystem::path const& output_file,
+                                                               BuildTarget const& target) const override;
 
   private:
     static constexpr std::string_view name_ = "g++";

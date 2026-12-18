@@ -133,7 +133,7 @@ void SourceCursor::skipHorizontalWhitespace()
     }
 }
 
-std::string readFile(const std::filesystem::path& file_path)
+std::string readFile(std::filesystem::path const& file_path)
 {
     if (!std::filesystem::is_regular_file(file_path))
     {

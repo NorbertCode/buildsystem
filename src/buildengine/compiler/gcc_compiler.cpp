@@ -15,21 +15,21 @@ std::string_view GccCompiler::getName() const
     return name_;
 }
 
-std::vector<std::string> GccCompiler::generateCompileCommand(const std::filesystem::path& source_file,
-                                                             const std::filesystem::path& object_file,
-                                                             const BuildTarget& target) const
+std::vector<std::string> GccCompiler::generateCompileCommand(std::filesystem::path const& source_file,
+                                                             std::filesystem::path const& object_file,
+                                                             BuildTarget const& target) const
 {
     std::vector<std::string> arguments{};
 
     arguments.emplace_back(getName());
     arguments.push_back(std::format("-std={}", getConfig().cpp_standard));
 
-    for (const auto& flag : target.getCompileFlags())
+    for (auto const& flag : target.getCompileFlags())
     {
         arguments.push_back(flag);
     }
 
-    for (const auto& include : target.getIncludes())
+    for (auto const& include : target.getIncludes())
     {
         arguments.push_back(std::format("-I{}", include.string()));
     }
@@ -43,20 +43,20 @@ std::vector<std::string> GccCompiler::generateCompileCommand(const std::filesyst
     return arguments;
 }
 
-std::vector<std::string> GccCompiler::generateLinkCommand(std::span<const std::filesystem::path> object_files,
-                                                          const std::filesystem::path& output_file,
-                                                          const BuildTarget& target) const
+std::vector<std::string> GccCompiler::generateLinkCommand(std::span<std::filesystem::path const> object_files,
+                                                          std::filesystem::path const& output_file,
+                                                          BuildTarget const& target) const
 {
     std::vector<std::string> arguments{};
 
     arguments.emplace_back(getName());
 
-    for (const auto& flag : target.getLinkFlags())
+    for (auto const& flag : target.getLinkFlags())
     {
         arguments.push_back(flag);
     }
 
-    for (const auto& object_file : object_files)
+    for (auto const& object_file : object_files)
     {
         arguments.push_back(object_file.string());
     }
@@ -64,7 +64,7 @@ std::vector<std::string> GccCompiler::generateLinkCommand(std::span<const std::f
     arguments.emplace_back("-o");
     arguments.push_back(output_file.string());
 
-    for (const auto system_library : target.getSystemLibrariesRecursively())
+    for (auto const system_library : target.getSystemLibrariesRecursively())
     {
         arguments.push_back(std::format("-l{}", system_library));
     }

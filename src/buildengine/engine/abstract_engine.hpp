@@ -34,8 +34,8 @@ class AbstractEngine
     }
     virtual ~AbstractEngine() = default;
 
-    AbstractEngine(const AbstractEngine&) = delete;
-    AbstractEngine& operator=(const AbstractEngine&) = delete;
+    AbstractEngine(AbstractEngine const&) = delete;
+    AbstractEngine& operator=(AbstractEngine const&) = delete;
 
     AbstractEngine(AbstractEngine&&) = default;
     AbstractEngine& operator=(AbstractEngine&&) = default;
@@ -47,15 +47,15 @@ class AbstractEngine
      *
      * @param targets Collection of BuildTarget to build.
      */
-    virtual void build(std::span<const BuildTarget> targets) = 0;
+    virtual void build(std::span<BuildTarget const> targets) = 0;
 
   protected:
-    [[nodiscard]] const EngineConfig& getConfig() const
+    [[nodiscard]] EngineConfig const& getConfig() const
     {
         return config_;
     }
 
-    [[nodiscard]] const AbstractCompiler& getCompiler()
+    [[nodiscard]] AbstractCompiler const& getCompiler()
     {
         return *compiler_;
     }
