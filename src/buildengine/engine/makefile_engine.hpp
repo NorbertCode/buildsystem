@@ -9,6 +9,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace buildengine
 {
@@ -28,6 +29,11 @@ class MakefileEngine : public AbstractEngine
      * Writes the generated Makefile to the output stream provided in the constructor. The generated Makefile provides
      * phonies for `all` and `clean`, as well as rules for compiling all source files and linking all executables.
      *
+     * Each source file of each target is compiled using commands like `gcc -c`. Only executables link all their object
+     * files (including object files of recursive dependencies).
+     *
+     * The `clean` rule removes all object files and executable files from the build directory.
+     *
      * @param targets Collection of BuildTarget to build.
      */
     void build(std::span<BuildTarget const> targets) override;
@@ -35,10 +41,14 @@ class MakefileEngine : public AbstractEngine
   private:
     std::reference_wrapper<std::ostream> output_stream_;
 
-    void generateHeader();
-    void generateRules(BuildTarget const& target);
+    std::vector<std::filesystem::path> executables_; // Keeps track of executables to add to make clean
 
-    [[nodiscard]] std::filesystem::path objectFileFromSource(std::filesystem::path const& source_file) const;
+    void generateHeader();
+    void generateRules(const BuildTarget& target);
+    void generateCleanRule(std::span<std::filesystem::path const> additional_files);
+
+    [[nodiscard]] std::filesystem::path objectFileFromSource(const std::filesystem::path& source_file) const;
+    [[nodiscard]] std::filesystem::path executableFileFromTarget(BuildTarget const& target) const;
 
     static std::string joinStrings(std::span<std::string const> strings, std::string_view separator);
 };
