@@ -5,8 +5,7 @@
 #include <system_error>
 #include <vector>
 
-namespace graphgenerator
-{
+using namespace graphgenerator;
 
 class ReadFileTest : public ::testing::Test
 {
@@ -202,5 +201,3 @@ TEST_F(ReadFileTest, DirectoryPath_ThrowsError)
 {
     EXPECT_THROW((void)readFile(temp_dir_), std::runtime_error);
 }
-
-} // namespace graphgenerator
