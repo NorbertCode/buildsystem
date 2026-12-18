@@ -1,3 +1,4 @@
+#include "orchestrator.hpp"
 #include <filesystem>
 #include <gtest/gtest.h>
 #include <iostream>
@@ -5,11 +6,6 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-
-#include "orchestrator.hpp"
-
-namespace
-{
 
 namespace fs = std::filesystem;
 using orchestrator::Orchestrator;
@@ -137,5 +133,3 @@ TEST_F(OrchestratorTest, UnknownDependency_ThrowsException)
 
     EXPECT_ANY_THROW(orchestrator.build());
 }
-
-} // namespace
