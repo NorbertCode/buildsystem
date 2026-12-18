@@ -5,6 +5,7 @@
 #include <system_error>
 #include <vector>
 
+namespace fs = std::filesystem;
 using namespace graphgenerator;
 
 class ReadFileTest : public ::testing::Test
@@ -13,25 +14,25 @@ class ReadFileTest : public ::testing::Test
     void SetUp() override
     {
         auto const* test_info = ::testing::UnitTest::GetInstance()->current_test_info();
-        temp_dir_ = std::filesystem::temp_directory_path() / ("buildsystem_test_" + std::string(test_info->name()));
-        std::filesystem::remove_all(temp_dir_);
-        std::filesystem::create_directories(temp_dir_);
+        temp_dir_ = fs::temp_directory_path() / ("buildsystem_test_" + std::string(test_info->name()));
+        fs::remove_all(temp_dir_);
+        fs::create_directories(temp_dir_);
     }
 
     void TearDown() override
     {
         std::error_code erc;
-        std::filesystem::remove_all(temp_dir_, erc);
+        fs::remove_all(temp_dir_, erc);
     }
-    [[nodiscard]] std::filesystem::path writeTempFile(std::string_view filename, std::string_view content) const
+    [[nodiscard]] fs::path writeTempFile(std::string_view filename, std::string_view content) const
     {
-        std::filesystem::path const path = temp_dir_ / filename;
+        fs::path const path = temp_dir_ / filename;
         std::ofstream output(path, std::ios::binary); // NOLINT
         output.write(content.data(), static_cast<std::streamsize>(content.size()));
         return path;
     }
 
-    std::filesystem::path temp_dir_; // NOLINT
+    fs::path temp_dir_; // NOLINT
 };
 
 TEST(LexerTest, EmptySource_ReturnsEmpty)
@@ -55,7 +56,7 @@ TEST(LexerTest, SingleQuotedInclude_ExtractsPath)
 {
     constexpr char const* kSource = R"cpp(#include "dag.hpp")cpp";
 
-    EXPECT_EQ(scanIncludes(kSource), (std::vector<std::filesystem::path>{"dag.hpp"}));
+    EXPECT_EQ(scanIncludes(kSource), (std::vector<fs::path>{"dag.hpp"}));
 }
 
 TEST(LexerTest, MultipleQuotedIncludes_PreservesOrderAndRelativePaths)
@@ -66,8 +67,7 @@ TEST(LexerTest, MultipleQuotedIncludes_PreservesOrderAndRelativePaths)
         #include "../common/target_node.hpp"
     )cpp";
 
-    std::vector<std::filesystem::path> const expected{"dag.hpp", "graphgenerator/topological_sort.hpp",
-                                                      "../common/target_node.hpp"};
+    std::vector<fs::path> const expected{"dag.hpp", "graphgenerator/topological_sort.hpp", "../common/target_node.hpp"};
 
     EXPECT_EQ(scanIncludes(kSource), expected);
 }
@@ -81,7 +81,7 @@ TEST(LexerTest, SystemIncludes_AreIgnored)
         #include <gtest/gtest.h>
     )cpp";
 
-    EXPECT_EQ(scanIncludes(kSource), (std::vector<std::filesystem::path>{"local_header.hpp"}));
+    EXPECT_EQ(scanIncludes(kSource), (std::vector<fs::path>{"local_header.hpp"}));
 }
 
 TEST(LexerTest, PreprocessorWhitespaceAndTrailingComments_AreHandled)
@@ -91,8 +91,8 @@ TEST(LexerTest, PreprocessorWhitespaceAndTrailingComments_AreHandled)
                                     "#   include   \"extra_spaces.hpp\" // trailing line comment\n"
                                     "#include \"block_after.hpp\" /* trailing block comment */\n";
 
-    std::vector<std::filesystem::path> const expected{"leading_spaces.hpp", "tabs_around_keyword.hpp",
-                                                      "extra_spaces.hpp", "block_after.hpp"};
+    std::vector<fs::path> const expected{"leading_spaces.hpp", "tabs_around_keyword.hpp", "extra_spaces.hpp",
+                                         "block_after.hpp"};
 
     EXPECT_EQ(scanIncludes(kSource), expected);
 }
@@ -109,7 +109,7 @@ TEST(LexerTest, LineAndBlockComments_AreIgnored)
         #include "real_include.hpp"
     )cpp";
 
-    EXPECT_EQ(scanIncludes(kSource), (std::vector<std::filesystem::path>{"real_include.hpp"}));
+    EXPECT_EQ(scanIncludes(kSource), (std::vector<fs::path>{"real_include.hpp"}));
 }
 
 TEST(LexerTest, StringLiteralsWithEscapedQuotes_AreIgnored)
@@ -119,7 +119,7 @@ TEST(LexerTest, StringLiteralsWithEscapedQuotes_AreIgnored)
                                     "#include \\\"fake2.hpp\\\"\";\n"
                                     "#include \"actual.hpp\"\n";
 
-    EXPECT_EQ(scanIncludes(kSource), (std::vector<std::filesystem::path>{"actual.hpp"}));
+    EXPECT_EQ(scanIncludes(kSource), (std::vector<fs::path>{"actual.hpp"}));
 }
 
 TEST(LexerTest, OtherPreprocessorDirectives_AreIgnored)
@@ -133,7 +133,7 @@ TEST(LexerTest, OtherPreprocessorDirectives_AreIgnored)
         #endif
     )cpp";
 
-    EXPECT_EQ(scanIncludes(kSource), (std::vector<std::filesystem::path>{"valid.hpp"}));
+    EXPECT_EQ(scanIncludes(kSource), (std::vector<fs::path>{"valid.hpp"}));
 }
 
 TEST(LexerTest, HashNotAtLineStart_IsIgnored)
@@ -162,7 +162,7 @@ TEST(LexerTest, WindowsCrlfLineEndings_AreHandled)
                                     "// #include \"commented.hpp\"\r\n"
                                     "#include \"second.hpp\"\r\n";
 
-    std::vector<std::filesystem::path> const expected{"first.hpp", "second.hpp"};
+    std::vector<fs::path> const expected{"first.hpp", "second.hpp"};
     EXPECT_EQ(scanIncludes(kSource), expected);
 }
 
@@ -170,14 +170,14 @@ TEST_F(ReadFileTest, ValidFile_ReturnsExactContent)
 {
     std::string const expected = "#include \"dag.hpp\"\n"
                                  "int main() { return 0; }\n";
-    std::filesystem::path const file = writeTempFile("main.cpp", expected);
+    fs::path const file = writeTempFile("main.cpp", expected);
 
     EXPECT_EQ(readFile(file), expected);
 }
 
 TEST_F(ReadFileTest, EmptyFile_ReturnsEmptyString)
 {
-    std::filesystem::path const file = writeTempFile("empty.hpp", "");
+    fs::path const file = writeTempFile("empty.hpp", "");
 
     EXPECT_TRUE(readFile(file).empty());
 }
@@ -185,14 +185,14 @@ TEST_F(ReadFileTest, EmptyFile_ReturnsEmptyString)
 TEST_F(ReadFileTest, BinaryAndCrlfBytes_AreNotAltered)
 {
     std::string const expected("line1\r\nline2\0with_null\r\n", 24);
-    std::filesystem::path const file = writeTempFile("raw.bin", expected);
+    fs::path const file = writeTempFile("raw.bin", expected);
 
     EXPECT_EQ(readFile(file), expected);
 }
 
 TEST_F(ReadFileTest, NonExistentFile_ThrowsRuntimeError)
 {
-    std::filesystem::path const missing = temp_dir_ / "does_not_exist.cpp";
+    fs::path const missing = temp_dir_ / "does_not_exist.cpp";
 
     EXPECT_THROW((void)readFile(missing), std::runtime_error);
 }

@@ -4,21 +4,20 @@
 #include <gtest/gtest.h>
 #include <vector>
 
+namespace fs = std::filesystem;
 using buildengine::BuildTarget;
 
-bool checkContainsSource(std::vector<std::reference_wrapper<std::filesystem::path const>> const& sources,
-                         std::filesystem::path const& source)
+bool checkContainsSource(std::vector<std::reference_wrapper<fs::path const>> const& sources, fs::path const& source)
 {
-    return std::any_of(sources.begin(), sources.end(),
-                       [&source](std::filesystem::path const& src) { return src == source; });
+    return std::any_of(sources.begin(), sources.end(), [&source](fs::path const& src) { return src == source; });
 }
 
 TEST(BuildTargetTest, Initialization_GettersReturnCorrectValues)
 {
     std::string const name = "test_target";
     common::TargetType const type = common::TargetType::Executable;
-    std::vector<std::filesystem::path> const sources = {"main.cpp", "utils.cpp"};
-    std::vector<std::filesystem::path> const includes = {"include"};
+    std::vector<fs::path> const sources = {"main.cpp", "utils.cpp"};
+    std::vector<fs::path> const includes = {"include"};
     std::vector<std::string> const system_libraries = {"pthread"};
     std::vector<std::string> const compile_flags = {"-O2"};
     std::vector<std::string> const link_flags = {"-lm"};
@@ -67,8 +66,8 @@ TEST(BuildTargetTest, addDependency_NestedStructure_AddsDependenciesCorrectly)
 
 TEST(BuildTargetTest, getSourcesRecursively_FlatStructure_ReturnsAllSources)
 {
-    std::vector<std::filesystem::path> const sources1 = {"main.cpp", "utils.cpp"};
-    std::vector<std::filesystem::path> const sources2 = {"lib.cpp"};
+    std::vector<fs::path> const sources1 = {"main.cpp", "utils.cpp"};
+    std::vector<fs::path> const sources2 = {"lib.cpp"};
 
     BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
     BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});
@@ -85,9 +84,9 @@ TEST(BuildTargetTest, getSourcesRecursively_FlatStructure_ReturnsAllSources)
 
 TEST(BuildTargetTest, getSourcesRecursively_NestedStructure_ReturnsAllSources)
 {
-    std::vector<std::filesystem::path> const sources1 = {"main.cpp"};
-    std::vector<std::filesystem::path> const sources2 = {"lib1.cpp"};
-    std::vector<std::filesystem::path> const sources3 = {"lib2.cpp"};
+    std::vector<fs::path> const sources1 = {"main.cpp"};
+    std::vector<fs::path> const sources2 = {"lib1.cpp"};
+    std::vector<fs::path> const sources3 = {"lib2.cpp"};
 
     BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
     BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});
@@ -106,8 +105,8 @@ TEST(BuildTargetTest, getSourcesRecursively_NestedStructure_ReturnsAllSources)
 
 TEST(BuildTargetTest, getSourcesRecursively_DuplicateSources_ReturnsUniqueSources)
 {
-    std::vector<std::filesystem::path> const sources1 = {"main.cpp", "utils.cpp"};
-    std::vector<std::filesystem::path> const sources2 = {"utils.cpp", "lib.cpp"};
+    std::vector<fs::path> const sources1 = {"main.cpp", "utils.cpp"};
+    std::vector<fs::path> const sources2 = {"utils.cpp", "lib.cpp"};
 
     BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
     BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});
@@ -124,10 +123,10 @@ TEST(BuildTargetTest, getSourcesRecursively_DuplicateSources_ReturnsUniqueSource
 
 TEST(BuildTargetTest, getSourcesRecursively_DiamondStructure_ReturnsUniqueSources)
 {
-    std::vector<std::filesystem::path> const sources1 = {"main.cpp"};
-    std::vector<std::filesystem::path> const sources2 = {"lib1.cpp"};
-    std::vector<std::filesystem::path> const sources3 = {"lib2.cpp"};
-    std::vector<std::filesystem::path> const sources4 = {"lib3.cpp"};
+    std::vector<fs::path> const sources1 = {"main.cpp"};
+    std::vector<fs::path> const sources2 = {"lib1.cpp"};
+    std::vector<fs::path> const sources3 = {"lib2.cpp"};
+    std::vector<fs::path> const sources4 = {"lib3.cpp"};
 
     BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
     BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});
@@ -150,8 +149,8 @@ TEST(BuildTargetTest, getSourcesRecursively_DiamondStructure_ReturnsUniqueSource
 
 TEST(BuildTargetTest, getSourcesRecursively_CyclicDependencies_ReturnsUniqueSources)
 {
-    std::vector<std::filesystem::path> const sources1 = {"main.cpp"};
-    std::vector<std::filesystem::path> const sources2 = {"lib1.cpp"};
+    std::vector<fs::path> const sources1 = {"main.cpp"};
+    std::vector<fs::path> const sources2 = {"lib1.cpp"};
 
     BuildTarget target1("target1", common::TargetType::Executable, sources1, {}, {}, {}, {});
     BuildTarget target2("target2", common::TargetType::Library, sources2, {}, {}, {}, {});

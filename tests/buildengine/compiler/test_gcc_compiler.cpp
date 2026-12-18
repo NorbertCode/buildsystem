@@ -2,6 +2,7 @@
 #include "compiler/gcc_compiler.hpp"
 #include <gtest/gtest.h>
 
+namespace fs = std::filesystem;
 using namespace buildengine;
 
 CompilerConfig const example_config{"c++17"};
@@ -11,8 +12,8 @@ TEST(GccCompilerTest, generateCompileCommand_NoFlagsNoIncludes_ReturnsCorrectCom
     GccCompiler const compiler(example_config);
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {}, {});
 
-    std::filesystem::path const source_file = "main.cpp";
-    std::filesystem::path const object_file = "main.o";
+    fs::path const source_file = "main.cpp";
+    fs::path const object_file = "main.o";
 
     auto const command = compiler.generateCompileCommand(source_file, object_file, target);
 
@@ -30,8 +31,8 @@ TEST(GccCompilerTest, generateCompileCommand_WithCompileFlags_ReturnsCommandWith
     GccCompiler const compiler(example_config);
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {"-Wall", "-Wextra"}, {});
 
-    std::filesystem::path const source_file = "main.cpp";
-    std::filesystem::path const object_file = "main.o";
+    fs::path const source_file = "main.cpp";
+    fs::path const object_file = "main.o";
 
     auto const command = compiler.generateCompileCommand(source_file, object_file, target);
 
@@ -51,8 +52,8 @@ TEST(GccCompilerTest, generateCompileCommand_WithIncludes_ReturnsCommandWithIncl
     GccCompiler const compiler(example_config);
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {"include"}, {}, {}, {});
 
-    std::filesystem::path const source_file = "main.cpp";
-    std::filesystem::path const object_file = "main.o";
+    fs::path const source_file = "main.cpp";
+    fs::path const object_file = "main.o";
 
     auto const command = compiler.generateCompileCommand(source_file, object_file, target);
 
@@ -72,8 +73,8 @@ TEST(GccCompilerTest, generateCompileCommand_WithCompileFlagsAndIncludes_Returns
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {"include"}, {}, {"-Wall", "-Wextra"},
                              {});
 
-    std::filesystem::path const source_file = "main.cpp";
-    std::filesystem::path const object_file = "main.o";
+    fs::path const source_file = "main.cpp";
+    fs::path const object_file = "main.o";
 
     auto const command = compiler.generateCompileCommand(source_file, object_file, target);
 
@@ -94,8 +95,8 @@ TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsNoLibraries_ReturnsCorrectC
     GccCompiler const compiler(example_config);
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {}, {});
 
-    std::vector<std::filesystem::path> const object_files = {"main.o", "utils.o"};
-    std::filesystem::path const output_file = "output_executable";
+    std::vector<fs::path> const object_files = {"main.o", "utils.o"};
+    fs::path const output_file = "output_executable";
 
     auto const command = compiler.generateLinkCommand(object_files, output_file, target);
 
@@ -112,8 +113,8 @@ TEST(GccCompilerTest, generateLinkCommand_WithLinkFlagsNoLibraries_ReturnsComman
     GccCompiler const compiler(example_config);
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {}, {"-fsanitize=address"});
 
-    std::vector<std::filesystem::path> const object_files = {"main.o", "utils.o"};
-    std::filesystem::path const output_file = "output";
+    std::vector<fs::path> const object_files = {"main.o", "utils.o"};
+    fs::path const output_file = "output";
 
     auto const command = compiler.generateLinkCommand(object_files, output_file, target);
 
@@ -131,8 +132,8 @@ TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsWithLibraries_ReturnsComman
     GccCompiler const compiler(example_config);
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {"pthread"}, {}, {});
 
-    std::vector<std::filesystem::path> const object_files = {"main.o", "utils.o"};
-    std::filesystem::path const output_file = "output";
+    std::vector<fs::path> const object_files = {"main.o", "utils.o"};
+    fs::path const output_file = "output";
 
     auto const command = compiler.generateLinkCommand(object_files, output_file, target);
 
@@ -154,8 +155,8 @@ TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsWithNestedLibraries_Returns
 
     target.addDependency(dependency);
 
-    std::vector<std::filesystem::path> const object_files = {"main.o", "utils.o"};
-    std::filesystem::path const output_file = "output";
+    std::vector<fs::path> const object_files = {"main.o", "utils.o"};
+    fs::path const output_file = "output";
 
     auto const command = compiler.generateLinkCommand(object_files, output_file, target);
 
@@ -180,8 +181,8 @@ TEST(GccCompilerTest, generateLinkCommand_DeeplyNestedLibraries_LibraryOrderIsFr
     dependency1.addDependency(dependency2);
     target.addDependency(dependency1);
 
-    std::vector<std::filesystem::path> const object_files = {"main.o", "utils.o"};
-    std::filesystem::path const output_file = "output";
+    std::vector<fs::path> const object_files = {"main.o", "utils.o"};
+    fs::path const output_file = "output";
 
     auto const command = compiler.generateLinkCommand(object_files, output_file, target);
 
@@ -202,8 +203,8 @@ TEST(GccCompilerTest, generateLinkCommand_WithLinkFlagsWithLibraries_ReturnsComm
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {"pthread"}, {},
                              {"-fsanitize=address"});
 
-    std::vector<std::filesystem::path> const object_files = {"main.o", "utils.o"};
-    std::filesystem::path const output_file = "output";
+    std::vector<fs::path> const object_files = {"main.o", "utils.o"};
+    fs::path const output_file = "output";
 
     auto const command = compiler.generateLinkCommand(object_files, output_file, target);
 
