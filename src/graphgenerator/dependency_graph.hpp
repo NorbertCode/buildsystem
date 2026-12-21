@@ -12,12 +12,15 @@ namespace graphgenerator
 using NodeId = std::size_t;
 
 /**
- * @brief Data structure used to hold data from which buildengine::BuildTarget and graphgenerator::DependencyGraph
- * are generated.
+ * @brief Lightweight data structure that holds information about given build target passed from the Python
+ * configuration. Contains target's name, type, sources, includes, libraries, dependencies and flags for compiler.
  *
- * Because DependencyGraph handles dependancies using an index-based arena and BuildTarget holds them as pointers, and
- * both require to first create all instances and then add dependencies between them, a simple data class is required.
- * This holds raw data which is then used to build the other data structures.
+ * Used by DependencyGraph to create a dependency graph of given project.
+ * Later in the build system pipeline, it is converted into buildengine::BuildTarget, which stores the same information,
+ * but adds new methods needed in buildengine component.
+ *
+ * That's why lightweight representation was needed, to create the dependency graph and handle data from Python
+ * configuration without messing up project architecture.
  */
 struct TargetData
 {
@@ -34,14 +37,14 @@ struct TargetData
 /**
  * @brief Dependency graph of the building project made of its listed targets.
  *
- * Contains list of names of nodes, its dependencies and number of how many targets prerequisite it.
+ * Contains list of names of nodes (TargetData's), its dependencies and number of how many targets prerequisite it.
  * Each node is attached to an index number, based on the order of addition to the graph.
  */
 class DependencyGraph
 {
   public:
     /**
-     * @brief Adds given TargetNode name to a graph. It is only based on strings, in order to
+     * @brief Adds given TargetData name to a graph. It is only based on strings, in order to
      * make graph structure lightweight and easy to sort topologically.
      * @warning This method is sesnsitive to given strings - one typo and there will be a corrupted node down in the
      * line.
