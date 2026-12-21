@@ -46,7 +46,7 @@ void Orchestrator::createTarget(std::string name, common::TargetType type, std::
                                .compile_flags = std::move(compile_flags),
                                .link_flags = std::move(link_flags)};
 
-    targets_.push_back(target);
+    targets_.emplace_back(target);
 }
 
 void Orchestrator::build()
