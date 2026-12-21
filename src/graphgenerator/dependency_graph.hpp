@@ -67,7 +67,7 @@ class DependencyGraph
     /**
      * @return List of indexes of nodes that depend on given target.
      */
-    [[nodiscard]] std::span<const NodeId> getNodeDependents(NodeId target_index) const;
+    [[nodiscard]] std::span<NodeId const> getNodeDependents(NodeId target_index) const;
     /**
      * @return Number of unique nodes listed in name_to_index_.
      */

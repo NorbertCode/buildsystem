@@ -48,7 +48,7 @@ int DependencyGraph::getNodeInDegree(NodeId target_index) const
     return in_degrees_[target_index];
 }
 
-std::span<const NodeId> DependencyGraph::getNodeDependents(NodeId target_index) const
+std::span<NodeId const> DependencyGraph::getNodeDependents(NodeId target_index) const
 {
     return dependents_[target_index];
 }
