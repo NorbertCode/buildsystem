@@ -1,5 +1,7 @@
 #pragma once
+#include "target_type.hpp"
 #include <cstddef>
+#include <filesystem>
 #include <span>
 #include <string_view>
 #include <unordered_map>
@@ -8,6 +10,26 @@
 namespace graphgenerator
 {
 using NodeId = std::size_t;
+
+/**
+ * @brief Data structure used to hold data from which buildengine::BuildTarget and graphgenerator::DependencyGraph
+ * are generated.
+ *
+ * Because DependencyGraph handles dependancies using an index-based arena and BuildTarget holds them as pointers, and
+ * both require to first create all instances and then add dependencies between them, a simple data class is required.
+ * This holds raw data which is then used to build the other data structures.
+ */
+struct TargetData
+{
+    std::string name;
+    common::TargetType type;
+    std::vector<std::filesystem::path> sources;
+    std::vector<std::filesystem::path> includes;
+    std::vector<std::string> dependency_names; ///< Raw names of dependencies.
+    std::vector<std::string> system_libraries;
+    std::vector<std::string> compile_flags;
+    std::vector<std::string> link_flags;
+};
 
 /**
  * @brief Dependency graph of the building project made of its listed targets.

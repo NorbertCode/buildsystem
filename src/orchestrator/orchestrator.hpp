@@ -5,33 +5,12 @@
 #include "target_type.hpp"
 #include <filesystem>
 #include <memory>
-#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
 namespace orchestrator
 {
-/**
- * @brief Data structure used to hold data from which buildengine::BuildTarget and graphgenerator::DependencyGraph
- * are generated.
- *
- * Because DependencyGraph handles dependancies using an index-based arena and BuildTarget holds them as pointers, and
- * both require to first create all instances and then add dependencies between them, a simple data class is required.
- * This holds raw data which is then used to build the other data structures.
- */
-struct TargetData
-{
-    std::string name;
-    common::TargetType type;
-    std::vector<std::filesystem::path> sources;
-    std::vector<std::filesystem::path> includes;
-    std::vector<std::string> dependency_names; ///< Raw names of dependencies.
-    std::vector<std::string> system_libraries;
-    std::vector<std::string> compile_flags;
-    std::vector<std::string> link_flags;
-};
-
 /**
  * @brief A connection between graphgenerator and buildengine.
  *
@@ -66,16 +45,17 @@ class Orchestrator
      * @brief Function that reorders vector of TargetData accordingingly to topological sorting result.
      *
      */
-    static void reorderTargets(std::vector<TargetData>& targets, std::vector<graphgenerator::NodeId> const& order);
+    static void reorderTargets(std::vector<graphgenerator::TargetData>& targets,
+                               std::vector<graphgenerator::NodeId> const& order);
 
   private:
     graphgenerator::DependencyGraph dag_;
     std::unique_ptr<buildengine::AbstractEngine> engine_;
 
-    std::vector<TargetData> targets_;
+    std::vector<graphgenerator::TargetData> targets_;
     std::vector<buildengine::BuildTarget> build_targets_;
 
-    void setupDependencyGraph(std::span<TargetData const> targets);
-    void setupBuildTargets(std::span<TargetData const> targets);
+    void setupDependencyGraph(std::span<graphgenerator::TargetData const> targets);
+    void setupBuildTargets(std::span<graphgenerator::TargetData const> targets);
 };
 } // namespace orchestrator
