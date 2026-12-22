@@ -1,10 +1,7 @@
 #include "dependency_graph.hpp"
-#include "topologicalsort/topological_sort.hpp"
 #include <algorithm>
 #include <cstddef>
-#include <stdexcept>
 #include <string_view>
-#include <utility>
 #include <vector>
 
 namespace graphgenerator
@@ -59,32 +56,6 @@ std::span<NodeId const> DependencyGraph::getNodeDependents(NodeId target_index) 
 size_t DependencyGraph::getNodeCount() const
 {
     return in_degrees_.size();
-}
-
-std::vector<TargetNode> processDependencyGraph(
-    std::vector<TargetNode>& targets_list,
-    std::vector<std::pair<std::string_view, std::string_view>> const& dependencies_list, SortAlgorithm algorithm)
-{
-    DependencyGraph graph;
-    for (auto const& target : targets_list)
-    {
-        graph.addNode(target.name);
-    }
-
-    for (auto dependency_pair : dependencies_list)
-    {
-        auto prerequisite = dependency_pair.first;
-        auto dependent = dependency_pair.second;
-        graph.addDependency(prerequisite, dependent);
-    }
-
-    auto targets_order = sortNodes(graph, algorithm);
-    if (targets_order.has_cycle)
-    {
-        throw std::runtime_error("Cycle detected in graph structure.");
-    }
-
-    return reorderTargets(targets_list, targets_order.sorted_nodes);
 }
 
 } // namespace graphgenerator

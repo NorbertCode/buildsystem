@@ -37,16 +37,16 @@ void Orchestrator::createTarget(std::string name, common::TargetType type, std::
                                 std::vector<std::string> system_libraries, std::vector<std::string> compile_flags,
                                 std::vector<std::string> link_flags)
 {
-    TargetData const target = {.name = std::move(name),
-                               .type = type,
-                               .sources = std::move(sources),
-                               .includes = std::move(includes),
-                               .dependency_names = std::move(dependencies),
-                               .system_libraries = std::move(system_libraries),
-                               .compile_flags = std::move(compile_flags),
-                               .link_flags = std::move(link_flags)};
+    const graphgenerator::TargetData target = {.name = std::move(name),
+                                               .type = type,
+                                               .sources = std::move(sources),
+                                               .includes = std::move(includes),
+                                               .dependency_names = std::move(dependencies),
+                                               .system_libraries = std::move(system_libraries),
+                                               .compile_flags = std::move(compile_flags),
+                                               .link_flags = std::move(link_flags)};
 
-    targets_.push_back(target);
+    targets_.emplace_back(target);
 }
 
 void Orchestrator::build()
@@ -58,17 +58,19 @@ void Orchestrator::build()
 
     setupDependencyGraph(targets_);
 
-    if (graphgenerator::sortNodes(dag_).has_cycle)
+    auto sort_result = graphgenerator::sortNodes(dag_);
+    if (sort_result.has_cycle)
     {
         throw std::runtime_error("Error: Detected cyclic dependencies.");
     }
 
+    reorderTargets(targets_, sort_result.sorted_nodes);
     setupBuildTargets(targets_);
 
     engine_->build(build_targets_);
 }
 
-void Orchestrator::setupDependencyGraph(std::span<TargetData const> targets)
+void Orchestrator::setupDependencyGraph(std::span<graphgenerator::TargetData const> targets)
 {
     for (auto const& target : targets)
     {
@@ -84,7 +86,7 @@ void Orchestrator::setupDependencyGraph(std::span<TargetData const> targets)
     }
 }
 
-void Orchestrator::setupBuildTargets(std::span<TargetData const> targets)
+void Orchestrator::setupBuildTargets(std::span<graphgenerator::TargetData const> targets)
 {
     std::unordered_map<std::string_view, std::size_t> build_target_lut;
 
@@ -107,5 +109,19 @@ void Orchestrator::setupBuildTargets(std::span<TargetData const> targets)
             build_targets_[i].addDependency(build_targets_[dependency_index]);
         }
     }
+}
+
+void Orchestrator::reorderTargets(std::vector<graphgenerator::TargetData>& targets,
+                                  std::vector<graphgenerator::NodeId> const& order)
+{
+    std::vector<graphgenerator::TargetData> ordered;
+    ordered.reserve(order.size());
+
+    for (auto const idx : order)
+    {
+        ordered.push_back(std::move(targets[idx]));
+    }
+
+    targets = ordered;
 }
 } // namespace orchestrator
