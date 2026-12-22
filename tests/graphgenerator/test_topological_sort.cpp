@@ -6,9 +6,6 @@
 #include <unordered_set>
 #include <vector>
 
-namespace
-{
-
 using graphgenerator::DependencyGraph;
 using graphgenerator::NodeId;
 
@@ -207,5 +204,3 @@ TEST(TopologicalSortTest, sortNodes_UnknownAlgorithm_ThrowsInvalidArgument)
 
     EXPECT_THROW((void)graphgenerator::sortNodes(graph, invalid_algorithm), std::invalid_argument);
 }
-
-} // namespace
