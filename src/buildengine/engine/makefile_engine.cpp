@@ -2,14 +2,14 @@
 #include "build_target.hpp"
 #include "compiler/abstract_compiler.hpp"
 #include "engine/abstract_engine.hpp"
+#include "file_manager.hpp"
 #include "target_type.hpp"
 #include <filesystem>
-#include <memory>
+#include <iostream>
 #include <ostream>
 #include <span>
 #include <string>
 #include <string_view>
-#include <utility>
 #include <vector>
 
 namespace buildengine
@@ -17,6 +17,13 @@ namespace buildengine
 MakefileEngine::MakefileEngine(EngineConfig config, std::unique_ptr<AbstractCompiler> compiler,
                                std::ostream& output_stream)
     : AbstractEngine(std::move(config), std::move(compiler)), output_stream_(output_stream)
+{
+}
+
+MakefileEngine::MakefileEngine(EngineConfig config, std::unique_ptr<AbstractCompiler> compiler)
+    : AbstractEngine(std::move(config), std::move(compiler)),
+      file_stream_(common::FileManager::openOutputFileStream(getConfig().build_path / "Makefile")),
+      output_stream_(file_stream_)
 {
 }
 

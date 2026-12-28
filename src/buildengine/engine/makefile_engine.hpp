@@ -1,10 +1,9 @@
 #pragma once
 #include "abstract_engine.hpp"
 #include "build_target.hpp"
-#include "compiler/abstract_compiler.hpp"
 #include <filesystem>
+#include <fstream>
 #include <functional>
-#include <memory>
 #include <ostream>
 #include <span>
 #include <string>
@@ -17,11 +16,22 @@ class MakefileEngine : public AbstractEngine
 {
   public:
     /**
+     * @brief Custom output constructor.
      * @param config Configuration for the build engine. Moved into the engine.
      * @param compiler Pointer to the compiler to use. Moved into the engine.
      * @param output_stream Reference to the output stream where the generated Makefile will be written to.
      */
     MakefileEngine(EngineConfig config, std::unique_ptr<AbstractCompiler> compiler, std::ostream& output_stream);
+
+    /**
+     * @brief Default output constructor.
+     *
+     * Output will be set to an std::ofstream poiting to `<build_path>/Makefile`.
+     *
+     * @param config Configuration for the build engine. Moved into the engine.
+     * @param compiler Pointer to the compiler to use. Moved into the engine.
+     */
+    MakefileEngine(EngineConfig config, std::unique_ptr<AbstractCompiler> compiler);
 
     /**
      * @brief Builds the entire project.
@@ -39,6 +49,7 @@ class MakefileEngine : public AbstractEngine
     void build(std::span<BuildTarget const> targets) override;
 
   private:
+    std::ofstream file_stream_; // On default stream this class has to own the file stream to prevent lifetime issues
     std::reference_wrapper<std::ostream> output_stream_;
 
     std::vector<std::filesystem::path> executables_; // Keeps track of executables to add to make clean
