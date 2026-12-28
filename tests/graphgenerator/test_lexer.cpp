@@ -1,3 +1,4 @@
+#include "file_manager.hpp"
 #include "lexer/lexer.hpp"
 #include <filesystem>
 #include <fstream>
@@ -6,6 +7,7 @@
 #include <vector>
 
 namespace fs = std::filesystem;
+using common::FileManager;
 using namespace graphgenerator;
 
 class ReadFileTest : public ::testing::Test
@@ -172,14 +174,14 @@ TEST_F(ReadFileTest, ValidFile_ReturnsExactContent)
                                  "int main() { return 0; }\n";
     fs::path const file = writeTempFile("main.cpp", expected);
 
-    EXPECT_EQ(readFile(file), expected);
+    EXPECT_EQ(FileManager::readFile(file), expected);
 }
 
 TEST_F(ReadFileTest, EmptyFile_ReturnsEmptyString)
 {
     fs::path const file = writeTempFile("empty.hpp", "");
 
-    EXPECT_TRUE(readFile(file).empty());
+    EXPECT_TRUE(FileManager::readFile(file).empty());
 }
 
 TEST_F(ReadFileTest, BinaryAndCrlfBytes_AreNotAltered)
@@ -187,17 +189,17 @@ TEST_F(ReadFileTest, BinaryAndCrlfBytes_AreNotAltered)
     std::string const expected("line1\r\nline2\0with_null\r\n", 24);
     fs::path const file = writeTempFile("raw.bin", expected);
 
-    EXPECT_EQ(readFile(file), expected);
+    EXPECT_EQ(FileManager::readFile(file), expected);
 }
 
 TEST_F(ReadFileTest, NonExistentFile_ThrowsRuntimeError)
 {
     fs::path const missing = temp_dir_ / "does_not_exist.cpp";
 
-    EXPECT_THROW((void)readFile(missing), std::runtime_error);
+    EXPECT_THROW((void)FileManager::readFile(missing), std::runtime_error);
 }
 
 TEST_F(ReadFileTest, DirectoryPath_ThrowsError)
 {
-    EXPECT_THROW((void)readFile(temp_dir_), std::runtime_error);
+    EXPECT_THROW((void)FileManager::readFile(temp_dir_), std::runtime_error);
 }
