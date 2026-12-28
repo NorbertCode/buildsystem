@@ -1,9 +1,10 @@
 add_library(
-    common INTERFACE
+    common
+    file_manager.cpp
 )
 
-target_include_directories(common INTERFACE
+target_include_directories(common PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
-target_link_libraries(common INTERFACE warnings sanitizers)
+target_link_libraries(common PRIVATE warnings sanitizers)
