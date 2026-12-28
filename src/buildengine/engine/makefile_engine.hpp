@@ -12,6 +12,11 @@
 
 namespace buildengine
 {
+/**
+ * @brief Implementation of AbstractEngine, which builds the program using a Makefile.
+ *
+ * Generates a Makefile based on given targets. The Makefile is written to a stream.
+ */
 class MakefileEngine : public AbstractEngine
 {
   public:
@@ -36,8 +41,8 @@ class MakefileEngine : public AbstractEngine
     /**
      * @brief Builds the entire project.
      *
-     * Writes the generated Makefile to the output stream provided in the constructor. The generated Makefile provides
-     * phonies for `all` and `clean`, as well as rules for compiling all source files and linking all executables.
+     * Writes the generated Makefile to the output stream. The generated Makefile provides phonies for `all` and
+     * `clean`, as well as rules for compiling all source files and linking all executables.
      *
      * Each source file of each target is compiled using commands like `gcc -c`. Only executables link all their object
      * files (including object files of recursive dependencies).
