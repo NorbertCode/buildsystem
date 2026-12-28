@@ -6,7 +6,7 @@
 namespace fs = std::filesystem;
 using namespace common;
 
-class ReadFileTest : public ::testing::Test
+class FileManagerTest : public ::testing::Test
 {
   protected:
     void SetUp() override
@@ -22,6 +22,7 @@ class ReadFileTest : public ::testing::Test
         std::error_code erc;
         fs::remove_all(temp_dir_, erc);
     }
+
     [[nodiscard]] fs::path writeTempFile(std::string_view filename, std::string_view content) const
     {
         fs::path const path = temp_dir_ / filename;
@@ -31,9 +32,9 @@ class ReadFileTest : public ::testing::Test
     }
 
     fs::path temp_dir_; // NOLINT
-}; // namespace std::filesystem
+};
 
-TEST_F(ReadFileTest, ValidFile_ReturnsExactContent)
+TEST_F(FileManagerTest, readFile_ValidFile_ReturnsExactContent)
 {
     std::string const expected = "#include \"dag.hpp\"\n"
                                  "int main() { return 0; }\n";
@@ -42,14 +43,14 @@ TEST_F(ReadFileTest, ValidFile_ReturnsExactContent)
     EXPECT_EQ(FileManager::readFile(file), expected);
 }
 
-TEST_F(ReadFileTest, EmptyFile_ReturnsEmptyString)
+TEST_F(FileManagerTest, readFile_EmptyFile_ReturnsEmptyString)
 {
     fs::path const file = writeTempFile("empty.hpp", "");
 
     EXPECT_TRUE(FileManager::readFile(file).empty());
 }
 
-TEST_F(ReadFileTest, BinaryAndCrlfBytes_AreNotAltered)
+TEST_F(FileManagerTest, readFile_BinaryAndCrlfBytes_AreNotAltered)
 {
     std::string const expected("line1\r\nline2\0with_null\r\n", 24);
     fs::path const file = writeTempFile("raw.bin", expected);
@@ -57,14 +58,14 @@ TEST_F(ReadFileTest, BinaryAndCrlfBytes_AreNotAltered)
     EXPECT_EQ(FileManager::readFile(file), expected);
 }
 
-TEST_F(ReadFileTest, NonExistentFile_ThrowsRuntimeError)
+TEST_F(FileManagerTest, readFile_NonExistentFile_ThrowsRuntimeError)
 {
     fs::path const missing = temp_dir_ / "does_not_exist.cpp";
 
     EXPECT_THROW((void)FileManager::readFile(missing), std::runtime_error);
 }
 
-TEST_F(ReadFileTest, DirectoryPath_ThrowsError)
+TEST_F(FileManagerTest, readFile_DirectoryPath_ThrowsError)
 {
     EXPECT_THROW((void)FileManager::readFile(temp_dir_), std::runtime_error);
 }
