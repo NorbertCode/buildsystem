@@ -4,6 +4,9 @@
 
 namespace common
 {
+/**
+ * @brief Utility class which handles files.
+ */
 class FileManager
 {
   public:
