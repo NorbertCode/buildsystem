@@ -33,7 +33,7 @@ void Orchestrator::createTarget(std::string name, common::TargetType type, std::
                           std::move(system_libraries), std::move(compile_flags), std::move(link_flags));
 }
 
-void Orchestrator::build()
+void Orchestrator::build() // TODO: What if called twice?
 {
     auto compiler = CompilerFactory::create(compiler_type_, compiler_config_);
     engine_ = EngineFactory::create(engine_type_, engine_config_, std::move(compiler));
@@ -50,6 +50,16 @@ void Orchestrator::build()
     setupBuildTargets(targets_);
 
     engine_->build(build_targets_);
+}
+
+void Orchestrator::setCompilerType(CompilerType type)
+{
+    compiler_type_ = type;
+}
+
+void Orchestrator::setEngineType(EngineType type)
+{
+    engine_type_ = type;
 }
 
 void Orchestrator::setupDependencyGraph(std::span<graphgenerator::TargetData const> targets)

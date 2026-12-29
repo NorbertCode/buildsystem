@@ -44,6 +44,9 @@ class Orchestrator
      */
     void build();
 
+    void setCompilerType(CompilerType type);
+    void setEngineType(EngineType type);
+
     /**
      * @brief Function that reorders vector of TargetData accordingingly to topological sorting result.
      */
