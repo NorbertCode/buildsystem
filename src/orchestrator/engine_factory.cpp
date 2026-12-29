@@ -6,8 +6,8 @@
 
 namespace orchestrator
 {
-std::unique_ptr<buildengine::AbstractEngine> create(EngineType type, buildengine::EngineConfig config,
-                                                    std::unique_ptr<buildengine::AbstractCompiler> compiler)
+std::unique_ptr<buildengine::AbstractEngine> EngineFactory::create(
+    EngineType type, buildengine::EngineConfig config, std::unique_ptr<buildengine::AbstractCompiler> compiler)
 {
     std::unique_ptr<buildengine::AbstractEngine> engine;
 
