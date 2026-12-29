@@ -5,7 +5,7 @@
 #include <string_view>
 #include <vector>
 
-namespace graphgenerator
+namespace buildengine
 {
 /**
  * @brief Helper class that represents a cursor in read string text.
@@ -46,4 +46,4 @@ class SourceCursor
  * @return Vector of file paths to detected includes in the content.
  */
 [[nodiscard]] std::vector<std::filesystem::path> scanIncludes(std::string_view source);
-} // namespace graphgenerator
+} // namespace buildengine

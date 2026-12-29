@@ -6,7 +6,7 @@
 
 namespace fs = std::filesystem;
 using common::FileManager;
-using namespace graphgenerator;
+using namespace buildengine;
 
 TEST(LexerTest, EmptySource_ReturnsEmpty)
 {

@@ -5,7 +5,7 @@
 #include <string_view>
 #include <vector>
 
-namespace graphgenerator
+namespace buildengine
 {
 bool SourceCursor::isAtEnd() const
 {
@@ -178,4 +178,4 @@ std::vector<std::filesystem::path> scanIncludes(std::string_view source)
     return includes;
 }
 
-} // namespace graphgenerator
+} // namespace buildengine

@@ -17,9 +17,9 @@ add_executable(
     buildengine/test_build_target.cpp
     buildengine/compiler/test_gcc_compiler.cpp
     buildengine/engine/test_makefile_engine.cpp
+    buildengine/test_lexer.cpp
     graphgenerator/test_dependency_graph.cpp
     graphgenerator/test_topological_sort.cpp
-    graphgenerator/test_lexer.cpp
     common/test_file_manager.cpp
     orchestrator/test_orchestrator.cpp
     orchestrator/test_compiler_factory.cpp

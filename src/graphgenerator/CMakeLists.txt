@@ -1,7 +1,6 @@
 add_library(
     graphgenerator
     dependency_graph.cpp
-    lexer/lexer.cpp
     topologicalsort/topological_sort.cpp
 )
 

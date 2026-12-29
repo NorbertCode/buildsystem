@@ -3,6 +3,7 @@ add_library(
     build_target.cpp
     compiler/gcc_compiler.cpp
     engine/makefile_engine.cpp
+    lexer/lexer.cpp
 )
 
 target_link_libraries(buildengine
