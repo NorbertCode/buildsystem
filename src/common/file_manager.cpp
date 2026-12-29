@@ -31,14 +31,9 @@ std::string FileManager::readFile(std::filesystem::path const& file_path)
     return content;
 }
 
-std::ofstream FileManager::openOutputFileStream(const std::filesystem::path& file_path)
+std::ofstream FileManager::openOutputFileStream(std::filesystem::path const& file_path)
 {
-    if (!std::filesystem::is_regular_file(file_path))
-    {
-        throw std::runtime_error("Not a regular file: " + file_path.string());
-    }
-
-    std::ofstream file(file_path, std::ios::binary | std::ios::ate);
+    std::ofstream file(file_path);
 
     if (!file)
     {
