@@ -53,6 +53,12 @@ class MakefileEngine : public AbstractEngine
      */
     void build(std::span<BuildTarget const> targets) override;
 
+    /**
+     * @brief Sets the output stream.
+     * @param output_stream The stream where the Makefile will be written to.
+     */
+    void setOutput(std::ostream& output_stream);
+
   private:
     std::ofstream file_stream_; // On default stream this class has to own the file stream to prevent lifetime issues
     std::reference_wrapper<std::ostream> output_stream_;

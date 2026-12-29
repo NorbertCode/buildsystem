@@ -45,6 +45,11 @@ void MakefileEngine::build(std::span<BuildTarget const> targets)
     generateCleanRule(executables_);
 }
 
+void MakefileEngine::setOutput(std::ostream& output_stream)
+{
+    output_stream_ = output_stream;
+}
+
 void MakefileEngine::generateHeader()
 {
     output_stream_.get() << ".DEFAULT_GOAL := all\n";
