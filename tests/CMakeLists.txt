@@ -23,6 +23,7 @@ add_executable(
     common/test_file_manager.cpp
     orchestrator/test_orchestrator.cpp
     orchestrator/test_compiler_factory.cpp
+    orchestrator/test_engine_factory.cpp
 )
 
 target_link_libraries(
