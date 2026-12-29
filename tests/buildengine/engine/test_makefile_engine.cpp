@@ -3,19 +3,28 @@
 #include "compiler/gcc_compiler.hpp"
 #include "engine/abstract_engine.hpp"
 #include "engine/makefile_engine.hpp"
+#include "file_manager.hpp"
 #include "target_type.hpp"
 #include <algorithm>
+#include <filesystem>
 #include <gtest/gtest.h>
 #include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
 
+namespace fs = std::filesystem;
 using namespace buildengine;
 
 std::string normalizeSlashes(std::string str)
 {
     std::replace(str.begin(), str.end(), '\\', '/');
+    return str;
+}
+
+std::string normalizeNewlines(std::string str)
+{
+    std::erase(str, '\r');
     return str;
 }
 
@@ -44,7 +53,7 @@ class MakefileEngineTest : public ::testing::Test
     std::ostringstream output; // NOLINT
 };
 
-TEST_F(MakefileEngineTest, build_Notargets_GeneratesOnlyHeader)
+TEST_F(MakefileEngineTest, build_NoTargets_GeneratesOnlyHeader)
 {
     std::vector<BuildTarget> targets;
     std::string expected_output = ".DEFAULT_GOAL := all\n"
@@ -393,4 +402,34 @@ TEST_F(MakefileEngineTest, build_CustomCompilerCppStandard_GeneratesCompileComma
     engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_DefaultStreamConstructor_CreatesMakefile)
+{
+    auto const* test_info = ::testing::UnitTest::GetInstance()->current_test_info();
+    auto const temp_dir = fs::temp_directory_path() / ("buildsystem_test_" + std::string(test_info->name()));
+    fs::remove_all(temp_dir);
+    fs::create_directories(temp_dir);
+
+    std::vector<BuildTarget> const targets{};
+
+    fs::path expected_path = "Makefile";
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "clean:\n\trm -rf " +
+                                  temp_dir.string() + "/*.o\n\n";
+
+    { // Scope so engine gets destroyed after building and the file stream is flushed
+        compiler = std::make_unique<GccCompiler>(getDefaultCompilerConfig());
+        std::unique_ptr<MakefileEngine> file_engine =
+            std::make_unique<MakefileEngine>(EngineConfig{temp_dir}, std::move(compiler));
+
+        file_engine->build(targets);
+    }
+
+    EXPECT_TRUE(fs::exists(expected_path));
+    EXPECT_EQ(normalizeNewlines(common::FileManager::readFile(expected_path)), expected_output);
+
+    std::error_code erc;
+    fs::remove_all(temp_dir, erc);
 }

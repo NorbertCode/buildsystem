@@ -30,4 +30,16 @@ std::string FileManager::readFile(std::filesystem::path const& file_path)
 
     return content;
 }
+
+std::ofstream FileManager::openOutputFileStream(std::filesystem::path const& file_path)
+{
+    std::ofstream file(file_path);
+
+    if (!file)
+    {
+        throw std::runtime_error("Failed to open file: " + file_path.string());
+    }
+
+    return file;
+}
 } // namespace common

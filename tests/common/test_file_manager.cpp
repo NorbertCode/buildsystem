@@ -1,6 +1,8 @@
 #include "file_manager.hpp"
+#include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
+#include <stdexcept>
 #include <system_error>
 
 namespace fs = std::filesystem;
@@ -68,4 +70,62 @@ TEST_F(FileManagerTest, readFile_NonExistentFile_ThrowsRuntimeError)
 TEST_F(FileManagerTest, readFile_DirectoryPath_ThrowsError)
 {
     EXPECT_THROW((void)FileManager::readFile(temp_dir_), std::runtime_error);
+}
+
+TEST_F(FileManagerTest, openOutputFileStream_EmptyFile_DataGetsWritten)
+{
+    auto const file = writeTempFile("valid_file.txt", "");
+    std::string const expected = "test";
+
+    auto stream = FileManager::openOutputFileStream(file);
+
+    EXPECT_TRUE(stream.is_open());
+
+    stream << expected;
+    stream.flush();
+
+    EXPECT_EQ(FileManager::readFile(file), expected);
+}
+
+TEST_F(FileManagerTest, openOutputFileStream_NonExistentFile_FileGetsCreated)
+{
+    fs::path file_path = temp_dir_ / "nonexistent_file.txt";
+    std::string const expected = "test";
+
+    auto stream = FileManager::openOutputFileStream(file_path);
+
+    EXPECT_TRUE(stream.is_open());
+
+    stream << expected;
+    stream.flush();
+
+    EXPECT_EQ(FileManager::readFile(file_path), expected);
+}
+
+TEST_F(FileManagerTest, openOutputFileStream_FileWithData_FileGetsOverwritten)
+{
+    auto const file = writeTempFile("file_with_data.txt", "data data data");
+    std::string const expected = "test";
+
+    auto stream = FileManager::openOutputFileStream(file);
+
+    EXPECT_TRUE(stream.is_open());
+
+    stream << expected;
+    stream.flush();
+
+    EXPECT_EQ(FileManager::readFile(file), expected);
+}
+
+TEST_F(FileManagerTest, openOutputFileStream_InvalidPermissions_ThrowsRuntimeError)
+{
+    auto const file = writeTempFile("valid_file.txt", "");
+
+    fs::permissions(file, fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write,
+                    fs::perm_options::remove);
+
+    EXPECT_THROW((void)FileManager::openOutputFileStream(file), std::runtime_error);
+
+    fs::permissions(file, fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write,
+                    fs::perm_options::add);
 }

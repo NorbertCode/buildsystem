@@ -2,14 +2,14 @@
 #include "build_target.hpp"
 #include "compiler/abstract_compiler.hpp"
 #include "engine/abstract_engine.hpp"
+#include "file_manager.hpp"
 #include "target_type.hpp"
 #include <filesystem>
-#include <memory>
+#include <iostream>
 #include <ostream>
 #include <span>
 #include <string>
 #include <string_view>
-#include <utility>
 #include <vector>
 
 namespace buildengine
@@ -17,6 +17,12 @@ namespace buildengine
 MakefileEngine::MakefileEngine(EngineConfig config, std::unique_ptr<AbstractCompiler> compiler,
                                std::ostream& output_stream)
     : AbstractEngine(std::move(config), std::move(compiler)), output_stream_(output_stream)
+{
+}
+
+MakefileEngine::MakefileEngine(EngineConfig config, std::unique_ptr<AbstractCompiler> compiler)
+    : AbstractEngine(std::move(config), std::move(compiler)),
+      file_stream_(common::FileManager::openOutputFileStream("Makefile")), output_stream_(file_stream_)
 {
 }
 
@@ -37,6 +43,11 @@ void MakefileEngine::build(std::span<BuildTarget const> targets)
     }
 
     generateCleanRule(executables_);
+}
+
+void MakefileEngine::setOutput(std::ostream& output_stream)
+{
+    output_stream_ = output_stream;
 }
 
 void MakefileEngine::generateHeader()

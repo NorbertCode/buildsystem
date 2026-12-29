@@ -1,3 +1,5 @@
+#include "compiler_factory.hpp"
+#include "engine_factory.hpp"
 #include "orchestrator.hpp"
 #include "target_type.hpp"
 #include <pybind11/pybind11.h>
@@ -12,6 +14,10 @@ PYBIND11_MODULE(_core, m)
         .value("Executable", common::TargetType::Executable)
         .value("Library", common::TargetType::Library);
 
+    py::enum_<orchestrator::CompilerType>(m, "CompilerType").value("Gcc", orchestrator::CompilerType::Gcc);
+
+    py::enum_<orchestrator::EngineType>(m, "EngineType").value("Makefile", orchestrator::EngineType::Makefile);
+
     py::class_<orchestrator::Orchestrator>(m, "BuildSystem")
         .def(py::init<>())
         .def("init_project", &orchestrator::Orchestrator::initProject, py::arg("cpp_standard"),
@@ -21,5 +27,7 @@ PYBIND11_MODULE(_core, m)
              py::arg("dependencies") = std::vector<std::string>{},
              py::arg("system_libraries") = std::vector<std::string>{},
              py::arg("compile_flags") = std::vector<std::string>{}, py::arg("link_flags") = std::vector<std::string>{})
-        .def("build", &orchestrator::Orchestrator::build);
+        .def("build", &orchestrator::Orchestrator::build)
+        .def("set_compiler_type", &orchestrator::Orchestrator::setCompilerType, py::arg("type"))
+        .def("set_engine_type", &orchestrator::Orchestrator::setEngineType, py::arg("type"));
 }

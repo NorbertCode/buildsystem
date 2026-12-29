@@ -1,5 +1,6 @@
 #pragma once
 #include <filesystem>
+#include <fstream>
 #include <string>
 
 namespace common
@@ -17,5 +18,13 @@ class FileManager
      * @return One string of file's content without any altercations.
      */
     [[nodiscard]] static std::string readFile(std::filesystem::path const& file_path);
+
+    /**
+     * @brief Opens and returns a file as a stream ready to write into.
+     * @param file_path Path to file which content we want to copy.
+     * @return Ouput stream to the given file.
+     * @warning The file is cleared upon opening. The contents will be erased when calling this method.
+     */
+    [[nodiscard]] static std::ofstream openOutputFileStream(std::filesystem::path const& file_path);
 };
 } // namespace common

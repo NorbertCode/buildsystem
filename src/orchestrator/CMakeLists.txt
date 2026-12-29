@@ -1,6 +1,8 @@
 add_library(
     orchestrator
     orchestrator.cpp
+    compiler_factory.cpp
+    engine_factory.cpp
 )
 
 target_link_libraries(

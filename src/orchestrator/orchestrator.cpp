@@ -1,13 +1,12 @@
 #include "orchestrator.hpp"
 #include "compiler/abstract_compiler.hpp"
-#include "compiler/gcc_compiler.hpp"
+#include "compiler_factory.hpp"
 #include "dependency_graph.hpp"
 #include "engine/abstract_engine.hpp"
-#include "engine/makefile_engine.hpp"
+#include "engine_factory.hpp"
 #include "topologicalsort/topological_sort.hpp"
 #include <cstddef>
 #include <filesystem>
-#include <iostream>
 #include <memory>
 #include <span>
 #include <stdexcept>
@@ -21,15 +20,8 @@ namespace orchestrator
 {
 void Orchestrator::initProject(std::string_view cpp_standard, std::string_view build_path)
 {
-    // TODO: Make it so the compiler and output stream are not hard-coded
-
-    buildengine::CompilerConfig const compiler_config = {.cpp_standard = std::string(cpp_standard)};
-    buildengine::EngineConfig const engine_config = {.build_path = build_path};
-
-    std::unique_ptr<buildengine::AbstractCompiler> compiler =
-        std::make_unique<buildengine::GccCompiler>(compiler_config);
-
-    engine_ = std::make_unique<buildengine::MakefileEngine>(engine_config, std::move(compiler), std::cout);
+    compiler_config_ = {.cpp_standard = std::string(cpp_standard)};
+    engine_config_ = {.build_path = build_path};
 }
 
 void Orchestrator::createTarget(std::string name, common::TargetType type, std::vector<std::filesystem::path> sources,
@@ -37,24 +29,14 @@ void Orchestrator::createTarget(std::string name, common::TargetType type, std::
                                 std::vector<std::string> system_libraries, std::vector<std::string> compile_flags,
                                 std::vector<std::string> link_flags)
 {
-    const graphgenerator::TargetData target = {.name = std::move(name),
-                                               .type = type,
-                                               .sources = std::move(sources),
-                                               .includes = std::move(includes),
-                                               .dependency_names = std::move(dependencies),
-                                               .system_libraries = std::move(system_libraries),
-                                               .compile_flags = std::move(compile_flags),
-                                               .link_flags = std::move(link_flags)};
-
-    targets_.emplace_back(target);
+    targets_.emplace_back(std::move(name), type, std::move(sources), std::move(includes), std::move(dependencies),
+                          std::move(system_libraries), std::move(compile_flags), std::move(link_flags));
 }
 
 void Orchestrator::build()
 {
-    if (engine_ == nullptr)
-    {
-        throw std::runtime_error("Error: Project was not initialized before calling build().");
-    }
+    auto compiler = CompilerFactory::create(compiler_type_, compiler_config_);
+    engine_ = EngineFactory::create(engine_type_, engine_config_, std::move(compiler));
 
     setupDependencyGraph(targets_);
 
@@ -68,6 +50,16 @@ void Orchestrator::build()
     setupBuildTargets(targets_);
 
     engine_->build(build_targets_);
+}
+
+void Orchestrator::setCompilerType(CompilerType type)
+{
+    compiler_type_ = type;
+}
+
+void Orchestrator::setEngineType(EngineType type)
+{
+    engine_type_ = type;
 }
 
 void Orchestrator::setupDependencyGraph(std::span<graphgenerator::TargetData const> targets)

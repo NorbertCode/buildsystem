@@ -1,7 +1,10 @@
 #pragma once
 #include "build_target.hpp"
+#include "compiler/abstract_compiler.hpp"
+#include "compiler_factory.hpp"
 #include "dependency_graph.hpp"
 #include "engine/abstract_engine.hpp"
+#include "engine_factory.hpp"
 #include "target_type.hpp"
 #include <filesystem>
 #include <memory>
@@ -41,14 +44,22 @@ class Orchestrator
      */
     void build();
 
+    void setCompilerType(CompilerType type);
+    void setEngineType(EngineType type);
+
     /**
      * @brief Function that reorders vector of TargetData accordingingly to topological sorting result.
-     *
      */
     static void reorderTargets(std::vector<graphgenerator::TargetData>& targets,
                                std::vector<graphgenerator::NodeId> const& order);
 
   private:
+    CompilerType compiler_type_ = CompilerType::Gcc;
+    EngineType engine_type_ = EngineType::Makefile;
+
+    buildengine::CompilerConfig compiler_config_;
+    buildengine::EngineConfig engine_config_;
+
     graphgenerator::DependencyGraph dag_;
     std::unique_ptr<buildengine::AbstractEngine> engine_;
 
