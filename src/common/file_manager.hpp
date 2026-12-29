@@ -23,6 +23,7 @@ class FileManager
      * @brief Opens and returns a file as a stream ready to write into.
      * @param file_path Path to file which content we want to copy.
      * @return Ouput stream to the given file.
+     * @warning The file is cleared upon opening. The contents will be erased when calling this method.
      */
     [[nodiscard]] static std::ofstream openOutputFileStream(std::filesystem::path const& file_path);
 };
