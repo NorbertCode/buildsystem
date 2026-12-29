@@ -29,16 +29,8 @@ void Orchestrator::createTarget(std::string name, common::TargetType type, std::
                                 std::vector<std::string> system_libraries, std::vector<std::string> compile_flags,
                                 std::vector<std::string> link_flags)
 {
-    const graphgenerator::TargetData target = {.name = std::move(name),
-                                               .type = type,
-                                               .sources = std::move(sources),
-                                               .includes = std::move(includes),
-                                               .dependency_names = std::move(dependencies),
-                                               .system_libraries = std::move(system_libraries),
-                                               .compile_flags = std::move(compile_flags),
-                                               .link_flags = std::move(link_flags)};
-
-    targets_.emplace_back(target);
+    targets_.emplace_back(std::move(name), type, std::move(sources), std::move(includes), std::move(dependencies),
+                          std::move(system_libraries), std::move(compile_flags), std::move(link_flags));
 }
 
 void Orchestrator::build()
