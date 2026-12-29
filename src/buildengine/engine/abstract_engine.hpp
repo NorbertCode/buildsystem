@@ -11,7 +11,7 @@ namespace buildengine
 /// @brief Configuration for the build engine.
 struct EngineConfig
 {
-    std::filesystem::path build_path; ///< Path where the build artifacts will be placed.
+    std::filesystem::path build_path = "build"; ///< Path where the build artifacts will be placed.
 };
 
 /**
