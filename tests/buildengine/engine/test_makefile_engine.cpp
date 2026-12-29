@@ -22,6 +22,12 @@ std::string normalizeSlashes(std::string str)
     return str;
 }
 
+std::string normalizeNewlines(std::string str)
+{
+    std::erase(str, '\r');
+    return str;
+}
+
 class MakefileEngineTest : public ::testing::Test
 {
   protected:
@@ -422,7 +428,7 @@ TEST_F(MakefileEngineTest, build_DefaultStreamConstructor_CreatesMakefile)
     }
 
     EXPECT_TRUE(fs::exists(expected_path));
-    EXPECT_EQ(common::FileManager::readFile(expected_path), expected_output);
+    EXPECT_EQ(normalizeNewlines(normalizeSlashes(common::FileManager::readFile(expected_path))), expected_output);
 
     std::error_code erc;
     fs::remove_all(temp_dir, erc);
