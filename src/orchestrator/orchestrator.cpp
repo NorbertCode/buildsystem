@@ -33,7 +33,7 @@ void Orchestrator::createTarget(std::string name, common::TargetType type, std::
                           std::move(system_libraries), std::move(compile_flags), std::move(link_flags));
 }
 
-void Orchestrator::build() // TODO: What if called twice?
+void Orchestrator::build()
 {
     auto compiler = CompilerFactory::create(compiler_type_, compiler_config_);
     engine_ = EngineFactory::create(engine_type_, engine_config_, std::move(compiler));
