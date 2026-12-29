@@ -1,8 +1,9 @@
+#include "compiler/abstract_compiler.hpp"
+#include "engine/abstract_engine.hpp"
+#include "file_manager.hpp"
 #include "orchestrator.hpp"
 #include <filesystem>
 #include <gtest/gtest.h>
-#include <iostream>
-#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -15,38 +16,43 @@ class OrchestratorTest : public ::testing::Test
   protected:
     void SetUp() override
     {
+        original_dir_ = fs::current_path();
+
         auto const* test_info = ::testing::UnitTest::GetInstance()->current_test_info();
         temp_dir_ = fs::temp_directory_path() / ("orchestrator_test_" + std::string(test_info->name()));
         fs::remove_all(temp_dir_);
         fs::create_directories(temp_dir_);
 
-        // Redirect std::cout because initProject currently binds MakefileEngine to std::cout
-        old_cout_buf_ = std::cout.rdbuf(cout_buffer_.rdbuf());
+        fs::current_path(temp_dir_);
     }
 
     void TearDown() override
     {
-        std::cout.rdbuf(old_cout_buf_);
-
         std::error_code erc;
+
+        fs::current_path(original_dir_, erc);
         fs::remove_all(temp_dir_, erc);
     }
 
-    std::string capturedStdout() const
-    {
-        return cout_buffer_.str();
-    }
-
-    fs::path temp_dir_;                      // NOLINT
-    std::ostringstream cout_buffer_;         // NOLINT
-    std::streambuf* old_cout_buf_ = nullptr; // NOLINT
+    fs::path original_dir_; // NOLINT
+    fs::path temp_dir_;     // NOLINT
 };
 
-TEST_F(OrchestratorTest, BuildWithoutInit_ThrowsRuntimeError)
+TEST_F(OrchestratorTest, BuildWithoutInit_UsesDefaultValues)
 {
-    Orchestrator orchestrator;
+    buildengine::CompilerConfig const default_compiler_config;
+    buildengine::EngineConfig const default_engine_config;
 
-    EXPECT_THROW(orchestrator.build(), std::runtime_error);
+    {
+        Orchestrator orchestrator;
+
+        orchestrator.createTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {}, {});
+        orchestrator.build();
+    }
+
+    std::string const output = common::FileManager::readFile("Makefile");
+    EXPECT_NE(output.find(default_compiler_config.cpp_standard), std::string::npos);
+    EXPECT_NE(output.find(default_engine_config.build_path), std::string::npos);
 }
 
 TEST_F(OrchestratorTest, EmptyProject_BuildsWithoutError)
@@ -59,33 +65,37 @@ TEST_F(OrchestratorTest, EmptyProject_BuildsWithoutError)
 
 TEST_F(OrchestratorTest, SingleExecutableTarget_BuildsAndEmitsTargetDetails)
 {
-    Orchestrator orchestrator;
-    orchestrator.initProject("c++20", temp_dir_.string());
+    {
+        Orchestrator orchestrator;
+        orchestrator.initProject("c++20", temp_dir_.string());
 
-    orchestrator.createTarget("app",
-                              common::TargetType::Executable, // Adjust enum value if named differently in common
-                              {"src/main.cpp"}, {"include"}, {}, {"pthread"}, {"-Wall", "-Wextra"}, {"-O2"});
+        orchestrator.createTarget("app",
+                                  common::TargetType::Executable, // Adjust enum value if named differently in common
+                                  {"src/main.cpp"}, {"include"}, {}, {"pthread"}, {"-Wall", "-Wextra"}, {"-O2"});
 
-    EXPECT_NO_THROW(orchestrator.build());
+        EXPECT_NO_THROW(orchestrator.build());
+    }
 
-    std::string const output = capturedStdout();
+    std::string const output = common::FileManager::readFile("Makefile");
     EXPECT_NE(output.find("app"), std::string::npos);
     EXPECT_NE(output.find("src/main.cpp"), std::string::npos);
 }
 
 TEST_F(OrchestratorTest, ValidTargetDependencyChain_BuildsSuccessfully)
 {
-    Orchestrator orchestrator;
-    orchestrator.initProject("c++20", temp_dir_.string());
+    {
+        Orchestrator orchestrator;
+        orchestrator.initProject("c++20", temp_dir_.string());
 
-    orchestrator.createTarget("core", common::TargetType::Library, {"src/core.cpp"}, {"include"}, {}, {}, {}, {});
+        orchestrator.createTarget("core", common::TargetType::Library, {"src/core.cpp"}, {"include"}, {}, {}, {}, {});
 
-    orchestrator.createTarget("app", common::TargetType::Executable, {"src/main.cpp"}, {"include"}, {"core"}, {}, {},
-                              {});
+        orchestrator.createTarget("app", common::TargetType::Executable, {"src/main.cpp"}, {"include"}, {"core"}, {},
+                                  {}, {});
 
-    EXPECT_NO_THROW(orchestrator.build());
+        EXPECT_NO_THROW(orchestrator.build());
+    }
 
-    std::string const output = capturedStdout();
+    std::string const output = common::FileManager::readFile("Makefile");
     EXPECT_NE(output.find("core"), std::string::npos);
     EXPECT_NE(output.find("app"), std::string::npos);
 }
