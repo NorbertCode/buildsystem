@@ -13,7 +13,7 @@ std::unique_ptr<buildengine::AbstractCompiler> CompilerFactory::create(CompilerT
 
     switch (type)
     {
-    case orchestrator::CompilerType::Gcc:
+    case CompilerType::Gcc:
         compiler = std::make_unique<buildengine::GccCompiler>(std::move(config));
         break;
     default:
