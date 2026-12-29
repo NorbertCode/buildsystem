@@ -52,7 +52,7 @@ TEST_F(OrchestratorTest, BuildWithoutInit_UsesDefaultValues)
 
     std::string const output = common::FileManager::readFile("Makefile");
     EXPECT_NE(output.find(default_compiler_config.cpp_standard), std::string::npos);
-    EXPECT_NE(output.find(default_engine_config.build_path), std::string::npos);
+    EXPECT_NE(output.find(default_engine_config.build_path.string()), std::string::npos);
 }
 
 TEST_F(OrchestratorTest, EmptyProject_BuildsWithoutError)
