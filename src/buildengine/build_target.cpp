@@ -98,9 +98,9 @@ void BuildTarget::addDependency(BuildTarget const& dependency)
     dependencies_.emplace_back(dependency);
 }
 
-std::optional<std::filesystem::path> BuildTarget::resolveInclude(
-    std::filesystem::path const& raw_include, std::filesystem::path const& including_file,
-    std::vector<std::filesystem::path> const& include_dir) const
+std::optional<std::filesystem::path> BuildTarget::resolveInclude(std::filesystem::path const& raw_include,
+                                                                 std::filesystem::path const& including_file,
+                                                                 std::vector<std::filesystem::path> const& include_dir)
 {
     std::error_code erc;
 

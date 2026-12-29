@@ -104,9 +104,9 @@ class BuildTarget
     // Allow for cross-platform use because of how different OSes handle paths
     using PathView = std::basic_string_view<std::filesystem::path::value_type>;
 
-    [[nodiscard]] std::optional<std::filesystem::path> resolveInclude(
+    [[nodiscard]] static std::optional<std::filesystem::path> resolveInclude(
         std::filesystem::path const& raw_include, std::filesystem::path const& including_file,
-        std::vector<std::filesystem::path> const& include_dir) const;
+        std::vector<std::filesystem::path> const& include_dir);
 
     // The below methods have `out` as an argument to prevent allocations
     // They also use pointers instead of reference_wrapper, because reference_wrapper isn't hashable
