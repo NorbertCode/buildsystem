@@ -1,8 +1,13 @@
 #include "build_target.hpp"
+#include "file_manager.hpp"
+#include "lexer/lexer.hpp"
 #include <filesystem>
 #include <functional>
+#include <optional>
 #include <string_view>
+#include <system_error>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace buildengine
@@ -67,6 +72,16 @@ std::vector<std::reference_wrapper<std::filesystem::path const>> BuildTarget::ge
     return all_sources;
 }
 
+std::vector<std::filesystem::path> BuildTarget::getFileHeadersRecursively(
+    std::filesystem::path const& source_file, std::vector<std::filesystem::path> const& include_dir) const
+{
+    std::vector<std::filesystem::path> headers;
+    std::unordered_set<std::string> visited;
+
+    collectHeaders(headers, source_file, include_dir, visited);
+    return headers;
+}
+
 std::vector<std::string_view> BuildTarget::getSystemLibrariesRecursively() const
 {
     std::vector<std::string_view> all_libraries{};
@@ -81,6 +96,29 @@ std::vector<std::string_view> BuildTarget::getSystemLibrariesRecursively() const
 void BuildTarget::addDependency(BuildTarget const& dependency)
 {
     dependencies_.emplace_back(dependency);
+}
+
+std::optional<std::filesystem::path> BuildTarget::resolveInclude(
+    std::filesystem::path const& raw_include, std::filesystem::path const& including_file,
+    std::vector<std::filesystem::path> const& include_dir) const
+{
+    std::error_code erc;
+
+    auto local_file = including_file.parent_path() / raw_include;
+    if (std::filesystem::is_regular_file(local_file, erc))
+    {
+        return local_file;
+    }
+
+    for (auto const& directory : include_dir)
+    {
+        auto candidate_file = directory / raw_include;
+        if (std::filesystem::is_regular_file(candidate_file, erc))
+        {
+            return candidate_file;
+        }
+    }
+    return std::nullopt;
 }
 
 void BuildTarget::collectSources(std::vector<std::reference_wrapper<std::filesystem::path const>>& out,
@@ -103,6 +141,29 @@ void BuildTarget::collectSources(std::vector<std::reference_wrapper<std::filesys
     for (auto const& dependency : dependencies_)
     {
         dependency.get().collectSources(out, seen, visited);
+    }
+}
+
+void BuildTarget::collectHeaders(std::vector<std::filesystem::path>& out, std::filesystem::path const& current_file,
+                                 std::vector<std::filesystem::path> const& include_dir,
+                                 std::unordered_set<std::string>& visited) const
+{
+    for (auto const& raw_include : scanIncludes(common::FileManager::readFile(current_file)))
+    {
+        auto found = resolveInclude(raw_include, current_file, include_dir);
+        if (!found)
+        {
+            continue;
+        }
+
+        std::string key = std::filesystem::weakly_canonical(*found).string();
+        if (!visited.insert(std::move(key)).second)
+        {
+            continue;
+        }
+
+        out.push_back(found->lexically_normal());
+        collectHeaders(out, *found, include_dir, visited);
     }
 }
 

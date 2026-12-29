@@ -2,6 +2,7 @@
 #include "target_type.hpp"
 #include <filesystem>
 #include <functional>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -60,6 +61,18 @@ class BuildTarget
     [[nodiscard]] std::vector<std::reference_wrapper<std::filesystem::path const>> getSourcesRecursively() const;
 
     /**
+     * @brief Collects locally defined header files (not system ones) and their prerequisites recursively without
+     * duplicates of given source file listed in sources_.
+     *
+     * @param source_file .cpp file which headers we want to get
+     * @param include_dir Included subdirectories of the source file.
+     *
+     * @return Vector of header file paths.
+     */
+    [[nodiscard]] std::vector<std::filesystem::path> getFileHeadersRecursively(
+        std::filesystem::path const& source_file, std::vector<std::filesystem::path> const& include_dir) const;
+
+    /**
      * @brief Collects system libraries of this build target and all its dependencies recursively without duplicates.
      * @return References to system library names in a format like "pthread". The names do **not** include "-l".
      * @warning This assumes no cyclic dependencies are present - you must check this yourself beforehand.
@@ -91,12 +104,20 @@ class BuildTarget
     // Allow for cross-platform use because of how different OSes handle paths
     using PathView = std::basic_string_view<std::filesystem::path::value_type>;
 
+    [[nodiscard]] std::optional<std::filesystem::path> resolveInclude(
+        std::filesystem::path const& raw_include, std::filesystem::path const& including_file,
+        std::vector<std::filesystem::path> const& include_dir) const;
+
     // The below methods have `out` as an argument to prevent allocations
     // They also use pointers instead of reference_wrapper, because reference_wrapper isn't hashable
 
     void collectSources(std::vector<std::reference_wrapper<std::filesystem::path const>>& out,
                         std::unordered_set<PathView>& seen, // Can't be a ptr, because it would compare addresses
                         std::unordered_set<BuildTarget const*>& visited) const;
+
+    void collectHeaders(std::vector<std::filesystem::path>& out, std::filesystem::path const& current_file,
+                        std::vector<std::filesystem::path> const& include_dir,
+                        std::unordered_set<std::string>& visited) const;
 
     void collectSystemLibraries(std::vector<std::string_view>& out, std::unordered_set<std::string_view>& seen,
                                 std::unordered_set<BuildTarget const*>& visited) const;
