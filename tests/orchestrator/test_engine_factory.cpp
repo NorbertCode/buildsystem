@@ -47,7 +47,7 @@ TEST_F(EngineFactoryTest, create_MakefileEngineType_ReturnsMakefileEngine)
 
 TEST_F(EngineFactoryTest, create_InvalidType_ThrowsError)
 {
-    auto const type = (EngineType)100;
+    auto const type = (EngineType)100; // NOLINT
 
     EXPECT_THROW(auto const engine = EngineFactory::create(type, getDefaultEngineConfig(), std::move(compiler)),
                  std::runtime_error);

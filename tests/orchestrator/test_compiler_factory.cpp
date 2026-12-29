@@ -24,7 +24,7 @@ TEST(CompilerFactoryTest, create_GccType_ReturnsGccCompiler)
 
 TEST(CompilerFactoryTest, create_InvalidType_ThrowsError)
 {
-    auto const type = (CompilerType)100;
+    auto const type = (CompilerType)100; // NOLINT
     CompilerConfig const config{""};
 
     EXPECT_THROW(auto const compiler = CompilerFactory::create(type, config), std::runtime_error);
