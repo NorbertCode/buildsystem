@@ -38,7 +38,7 @@ class EngineFactoryTest : public testing::Test
 
 TEST_F(EngineFactoryTest, create_MakefileEngineType_ReturnsMakefileEngine)
 {
-    auto const type = EngineType::MakefileEngine;
+    auto const type = EngineType::Makefile;
 
     auto const engine = EngineFactory::create(type, getDefaultEngineConfig(), std::move(compiler));
 

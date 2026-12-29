@@ -14,7 +14,7 @@ namespace orchestrator
  */
 enum class EngineType : std::uint8_t
 {
-    MakefileEngine ///< Uses buildengine::MakefileEngine.
+    Makefile ///< Uses buildengine::MakefileEngine.
 };
 
 class EngineFactory

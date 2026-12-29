@@ -13,7 +13,7 @@ std::unique_ptr<buildengine::AbstractEngine> EngineFactory::create(
 
     switch (type)
     {
-    case EngineType::MakefileEngine:
+    case EngineType::Makefile:
         engine = std::make_unique<buildengine::MakefileEngine>(std::move(config), std::move(compiler));
         break;
     default:

@@ -52,7 +52,7 @@ class Orchestrator
 
   private:
     CompilerType compiler_type_ = CompilerType::Gcc;
-    EngineType engine_type_ = EngineType::MakefileEngine;
+    EngineType engine_type_ = EngineType::Makefile;
 
     buildengine::CompilerConfig compiler_config_;
     buildengine::EngineConfig engine_config_;
