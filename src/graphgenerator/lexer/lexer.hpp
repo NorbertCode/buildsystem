@@ -7,12 +7,10 @@
 
 namespace graphgenerator
 {
-
 /**
  * @brief Helper class that represents a cursor in read string text.
  *
  * It concentrates on detecting unquoted includes and parsing them, while skipping the rest of the string content.
- *
  */
 class SourceCursor
 {
@@ -21,7 +19,6 @@ class SourceCursor
      * @brief Explicit constructor of the cursor - disallows unintented implicit conversions.
      *
      * @param source Content of the file that is being scanned.
-     *
      */
     explicit SourceCursor(std::string_view source) : source_(source) {}
 
@@ -41,14 +38,6 @@ class SourceCursor
     std::string_view source_;
     size_t pos_ = 0;
 };
-
-/**
- * @brief This function copies content of the given file as a binary
- *        data and converts it to string in order to not be limited by given OS string format.
- * @param file_path Path to file which content we want to copy.
- * @return One string of file's content without any altercations.
- */
-[[nodiscard]] std::string readFile(std::filesystem::path const& file_path);
 
 /**
  * @brief This function scans for unquoted includes in given string source.

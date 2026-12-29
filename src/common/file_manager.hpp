@@ -1,0 +1,21 @@
+#pragma once
+#include <filesystem>
+#include <string>
+
+namespace common
+{
+/**
+ * @brief Utility class which handles files.
+ */
+class FileManager
+{
+  public:
+    /**
+     * @brief This function copies content of the given file as a binary
+     *        data and converts it to string in order to not be limited by given OS string format.
+     * @param file_path Path to file which content we want to copy.
+     * @return One string of file's content without any altercations.
+     */
+    [[nodiscard]] static std::string readFile(std::filesystem::path const& file_path);
+};
+} // namespace common
