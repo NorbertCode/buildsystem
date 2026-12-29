@@ -28,7 +28,7 @@ class MakefileEngineTest : public ::testing::Test
     void SetUp() override
     {
         compiler = std::make_unique<GccCompiler>(getDefaultCompilerConfig());
-        file_engine = std::make_unique<MakefileEngine>(getDefaultEngineConfig(), std::move(compiler), output);
+        engine = std::make_unique<MakefileEngine>(getDefaultEngineConfig(), std::move(compiler), output);
     }
 
     static CompilerConfig getDefaultCompilerConfig()
@@ -41,8 +41,8 @@ class MakefileEngineTest : public ::testing::Test
         return EngineConfig{"build"};
     }
 
-    std::unique_ptr<AbstractCompiler> compiler;  // NOLINT
-    std::unique_ptr<MakefileEngine> file_engine; // NOLINT
+    std::unique_ptr<AbstractCompiler> compiler; // NOLINT
+    std::unique_ptr<MakefileEngine> engine;     // NOLINT
 
     std::ostringstream output; // NOLINT
 };
@@ -54,7 +54,7 @@ TEST_F(MakefileEngineTest, build_NoTargets_GeneratesOnlyHeader)
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf build/*.o\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
@@ -72,7 +72,7 @@ TEST_F(MakefileEngineTest, build_SingleExecutableSingleSource_GeneratesCorrectMa
                                   "\tg++ build/main.o -o build/main\n\n"
                                   "clean:\n\trm -rf build/*.o build/main\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
@@ -92,7 +92,7 @@ TEST_F(MakefileEngineTest, build_SingleExecutableMultipleSources_GeneratesMultip
                                   "\tg++ build/main.o build/utils.o -o build/main\n\n"
                                   "clean:\n\trm -rf build/*.o build/main\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
@@ -117,7 +117,7 @@ TEST_F(MakefileEngineTest, build_MultipleExecutablesSingleSource_GeneratesMultip
                                   "\tg++ build/main2.o -o build/main2\n\n"
                                   "clean:\n\trm -rf build/*.o build/main1 build/main2\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
@@ -147,7 +147,7 @@ TEST_F(MakefileEngineTest,
                                   "\tg++ build/main2.o build/utils2.o -o build/main2\n\n"
                                   "clean:\n\trm -rf build/*.o build/main1 build/main2\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
@@ -172,7 +172,7 @@ TEST_F(MakefileEngineTest, build_ExecutableWithDependencies_PropagatesDependenci
                                   "\tg++ build/main.o build/lib.o -o build/main\n\n"
                                   "clean:\n\trm -rf build/*.o build/main\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
@@ -201,7 +201,7 @@ TEST_F(MakefileEngineTest, build_ExecutableWithRecursiveDependencies_PropagatesA
                                   "\tg++ build/main.o build/lib2.o build/lib1.o -o build/main\n\n"
                                   "clean:\n\trm -rf build/*.o build/main\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
@@ -221,7 +221,7 @@ TEST_F(MakefileEngineTest, build_OnlyLibraries_GeneratesCompileRulesWithoutLinki
                                   "\tg++ -std=c++17 -c lib2.cpp -o build/lib2.o\n\n"
                                   "clean:\n\trm -rf build/*.o\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
@@ -255,7 +255,7 @@ TEST_F(MakefileEngineTest, build_DiamondDependencies_GeneratesOnlyUniqueRules)
                                   "\tg++ build/main.o build/lib1.o build/common_lib.o build/lib2.o -o build/main\n\n"
                                   "clean:\n\trm -rf build/*.o build/main\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
@@ -275,7 +275,7 @@ TEST_F(MakefileEngineTest, build_ExecutableWithCompileFlags_GeneratesCompileComm
                                   "\tg++ build/main.o -o build/main\n\n"
                                   "clean:\n\trm -rf build/*.o build/main\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
@@ -295,7 +295,7 @@ TEST_F(MakefileEngineTest, build_ExecutableWithLinkFlags_GeneratesLinkCommandWit
                                   "\tg++ -pthread build/main.o -o build/main\n\n"
                                   "clean:\n\trm -rf build/*.o build/main\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
@@ -320,7 +320,7 @@ TEST_F(MakefileEngineTest, build_NestedStructureWithIncludes_AddsIncludePathsToC
                                   "\tg++ build/main.o build/lib.o -o build/main\n\n"
                                   "clean:\n\trm -rf build/*.o build/main\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
@@ -345,7 +345,7 @@ TEST_F(MakefileEngineTest, build_NestedStructureWithSystemLibraries_PropagatesSy
                                   "\tg++ build/main.o build/lib.o -o build/main -lncurses -lpthread\n\n"
                                   "clean:\n\trm -rf build/*.o build/main\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
@@ -354,7 +354,7 @@ TEST_F(MakefileEngineTest, build_CustomEngineBuildPath_GeneratesMakefileWithCust
 {
     EngineConfig const custom_config{"custom_build"};
     compiler = std::make_unique<GccCompiler>(getDefaultCompilerConfig());
-    file_engine = std::make_unique<MakefileEngine>(custom_config, std::move(compiler), output);
+    engine = std::make_unique<MakefileEngine>(custom_config, std::move(compiler), output);
 
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
 
@@ -369,7 +369,7 @@ TEST_F(MakefileEngineTest, build_CustomEngineBuildPath_GeneratesMakefileWithCust
                                   "\tg++ custom_build/main.o -o custom_build/main\n\n"
                                   "clean:\n\trm -rf custom_build/*.o custom_build/main\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
@@ -378,7 +378,7 @@ TEST_F(MakefileEngineTest, build_CustomCompilerCppStandard_GeneratesCompileComma
 {
     CompilerConfig const custom_compiler_config{"c++20"};
     compiler = std::make_unique<GccCompiler>(custom_compiler_config);
-    file_engine = std::make_unique<MakefileEngine>(getDefaultEngineConfig(), std::move(compiler), output);
+    engine = std::make_unique<MakefileEngine>(getDefaultEngineConfig(), std::move(compiler), output);
 
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
 
@@ -393,7 +393,7 @@ TEST_F(MakefileEngineTest, build_CustomCompilerCppStandard_GeneratesCompileComma
                                   "\tg++ build/main.o -o build/main\n\n"
                                   "clean:\n\trm -rf build/*.o build/main\n\n";
 
-    file_engine->build(targets);
+    engine->build(targets);
 
     EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
