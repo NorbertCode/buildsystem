@@ -34,6 +34,17 @@ class OrchestratorTest : public ::testing::Test
         fs::remove_all(temp_dir_, erc);
     }
 
+    fs::path writeTempFile(std::string_view filename, std::string_view content) const
+    {
+        fs::path const path = temp_dir_ / filename;
+        fs::create_directories(path.parent_path());
+
+        std::ofstream output_(path, std::ios::binary); // NOLINT
+        EXPECT_TRUE(output_.is_open()) << path;
+        output_.write(content.data(), static_cast<std::streamsize>(content.size()));
+        return path;
+    }
+
     fs::path original_dir_; // NOLINT
     fs::path temp_dir_;     // NOLINT
 };
@@ -45,7 +56,7 @@ TEST_F(OrchestratorTest, BuildWithoutInit_UsesDefaultValues)
 
     {
         Orchestrator orchestrator;
-
+        writeTempFile("main.cpp", "data data data");
         orchestrator.createTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {}, {});
         orchestrator.build();
     }
@@ -69,6 +80,7 @@ TEST_F(OrchestratorTest, SingleExecutableTarget_BuildsAndEmitsTargetDetails)
         Orchestrator orchestrator;
         orchestrator.initProject("c++20", temp_dir_.string());
 
+        writeTempFile("src/main.cpp", "data data data");
         orchestrator.createTarget("app",
                                   common::TargetType::Executable, // Adjust enum value if named differently in common
                                   {"src/main.cpp"}, {"include"}, {}, {"pthread"}, {"-Wall", "-Wextra"}, {"-O2"});
@@ -87,8 +99,10 @@ TEST_F(OrchestratorTest, ValidTargetDependencyChain_BuildsSuccessfully)
         Orchestrator orchestrator;
         orchestrator.initProject("c++20", temp_dir_.string());
 
+        writeTempFile("src/core.cpp", "data data data");
         orchestrator.createTarget("core", common::TargetType::Library, {"src/core.cpp"}, {"include"}, {}, {}, {}, {});
 
+        writeTempFile("src/main.cpp", "data data data");
         orchestrator.createTarget("app", common::TargetType::Executable, {"src/main.cpp"}, {"include"}, {"core"}, {},
                                   {}, {});
 
@@ -128,6 +142,7 @@ TEST_F(OrchestratorTest, SelfDependency_IgnoresSelfDependency)
     Orchestrator orchestrator;
     orchestrator.initProject("c++20", temp_dir_.string());
 
+    writeTempFile("self.cpp", "data data data");
     orchestrator.createTarget("self_lib", common::TargetType::Library, {"self.cpp"}, {}, {"self_lib"}, {}, {}, {});
 
     EXPECT_NO_THROW(orchestrator.build());
@@ -138,6 +153,7 @@ TEST_F(OrchestratorTest, UnknownDependency_ThrowsException)
     Orchestrator orchestrator;
     orchestrator.initProject("c++20", temp_dir_.string());
 
+    writeTempFile("main.cpp", "data data data");
     orchestrator.createTarget("app", common::TargetType::Executable, {"main.cpp"}, {}, {"nonexistent_target"}, {}, {},
                               {});
 

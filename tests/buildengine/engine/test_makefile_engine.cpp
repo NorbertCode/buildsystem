@@ -33,8 +33,32 @@ class MakefileEngineTest : public ::testing::Test
   protected:
     void SetUp() override
     {
+        original_dir_ = fs::current_path();
+
         compiler = std::make_unique<GccCompiler>(getDefaultCompilerConfig());
         engine = std::make_unique<MakefileEngine>(getDefaultEngineConfig(), std::move(compiler), output);
+
+        auto const* test_info = ::testing::UnitTest::GetInstance()->current_test_info();
+        temp_dir_ = fs::temp_directory_path() / ("buildsystem_test_" + std::string(test_info->name()));
+        fs::remove_all(temp_dir_);
+        fs::create_directories(temp_dir_);
+
+        fs::current_path(temp_dir_);
+    }
+
+    void TearDown() override
+    {
+        std::error_code erc;
+        fs::current_path(original_dir_, erc);
+        fs::remove_all(temp_dir_, erc);
+    }
+
+    fs::path writeTempFile(std::string_view filename, std::string_view content) const
+    {
+        fs::path const path = temp_dir_ / filename;
+        std::ofstream output_(path, std::ios::binary); // NOLINT
+        output_.write(content.data(), static_cast<std::streamsize>(content.size()));
+        return path;
     }
 
     static CompilerConfig getDefaultCompilerConfig()
@@ -51,6 +75,9 @@ class MakefileEngineTest : public ::testing::Test
     std::unique_ptr<MakefileEngine> engine;     // NOLINT
 
     std::ostringstream output; // NOLINT
+
+    fs::path original_dir_; // NOLINT
+    fs::path temp_dir_;     // NOLINT
 };
 
 TEST_F(MakefileEngineTest, build_NoTargets_GeneratesOnlyHeader)
@@ -67,6 +94,8 @@ TEST_F(MakefileEngineTest, build_NoTargets_GeneratesOnlyHeader)
 
 TEST_F(MakefileEngineTest, build_SingleExecutableSingleSource_GeneratesCorrectMakefile)
 {
+    writeTempFile("main.cpp", "data data data");
+
     std::vector<BuildTarget> const targets = {
         BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {})};
     std::string expected_output = ".DEFAULT_GOAL := all\n"
@@ -85,6 +114,9 @@ TEST_F(MakefileEngineTest, build_SingleExecutableSingleSource_GeneratesCorrectMa
 
 TEST_F(MakefileEngineTest, build_SingleExecutableMultipleSources_GeneratesMultipleCompileRules)
 {
+    writeTempFile("main.cpp", "data data data");
+    writeTempFile("utils.cpp", "data data data");
+
     std::vector<BuildTarget> const targets = {
         BuildTarget("main", common::TargetType::Executable, {"main.cpp", "utils.cpp"}, {}, {}, {}, {})};
     std::string expected_output = ".DEFAULT_GOAL := all\n"
@@ -105,6 +137,9 @@ TEST_F(MakefileEngineTest, build_SingleExecutableMultipleSources_GeneratesMultip
 
 TEST_F(MakefileEngineTest, build_MultipleExecutablesSingleSource_GeneratesMultipleExecutableRules)
 {
+    writeTempFile("main1.cpp", "data data data");
+    writeTempFile("main2.cpp", "data data data");
+
     std::vector<BuildTarget> const targets = {
         BuildTarget("main1", common::TargetType::Executable, {"main1.cpp"}, {}, {}, {}, {}),
         BuildTarget("main2", common::TargetType::Executable, {"main2.cpp"}, {}, {}, {}, {})};
@@ -131,6 +166,11 @@ TEST_F(MakefileEngineTest, build_MultipleExecutablesSingleSource_GeneratesMultip
 TEST_F(MakefileEngineTest,
        build_MultipleExecutablesMultipleSources_GeneratesMultipleExecutableRulesWithMultipleCompileRules)
 {
+    writeTempFile("main1.cpp", "data data data");
+    writeTempFile("main2.cpp", "data data data");
+    writeTempFile("utils1.cpp", "data data data");
+    writeTempFile("utils2.cpp", "data data data");
+
     std::vector<BuildTarget> const targets = {
         BuildTarget("main1", common::TargetType::Executable, {"main1.cpp", "utils1.cpp"}, {}, {}, {}, {}),
         BuildTarget("main2", common::TargetType::Executable, {"main2.cpp", "utils2.cpp"}, {}, {}, {}, {})};
@@ -160,6 +200,9 @@ TEST_F(MakefileEngineTest,
 
 TEST_F(MakefileEngineTest, build_ExecutableWithDependencies_PropagatesDependenciesToLinkCommand)
 {
+    writeTempFile("main.cpp", "data data data");
+    writeTempFile("lib.cpp", "data data data");
+
     BuildTarget lib("lib", common::TargetType::Library, {"lib.cpp"}, {}, {}, {}, {});
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
 
@@ -185,6 +228,10 @@ TEST_F(MakefileEngineTest, build_ExecutableWithDependencies_PropagatesDependenci
 
 TEST_F(MakefileEngineTest, build_ExecutableWithRecursiveDependencies_PropagatesAllDependenciesToLinkCommand)
 {
+    writeTempFile("main.cpp", "data data data");
+    writeTempFile("lib1.cpp", "data data data");
+    writeTempFile("lib2.cpp", "data data data");
+
     BuildTarget lib1("lib1", common::TargetType::Library, {"lib1.cpp"}, {}, {}, {}, {});
     BuildTarget lib2("lib2", common::TargetType::Library, {"lib2.cpp"}, {}, {}, {}, {});
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
@@ -214,6 +261,9 @@ TEST_F(MakefileEngineTest, build_ExecutableWithRecursiveDependencies_PropagatesA
 
 TEST_F(MakefileEngineTest, build_OnlyLibraries_GeneratesCompileRulesWithoutLinking)
 {
+    writeTempFile("lib1.cpp", "data data data");
+    writeTempFile("lib2.cpp", "data data data");
+
     BuildTarget lib1("lib1", common::TargetType::Library, {"lib1.cpp"}, {}, {}, {}, {});
     BuildTarget lib2("lib2", common::TargetType::Library, {"lib2.cpp"}, {}, {}, {}, {});
 
@@ -234,6 +284,11 @@ TEST_F(MakefileEngineTest, build_OnlyLibraries_GeneratesCompileRulesWithoutLinki
 
 TEST_F(MakefileEngineTest, build_DiamondDependencies_GeneratesOnlyUniqueRules)
 {
+    writeTempFile("main.cpp", "data data data");
+    writeTempFile("common_lib.cpp", "data data data");
+    writeTempFile("lib1.cpp", "data data data");
+    writeTempFile("lib2.cpp", "data data data");
+
     BuildTarget common_lib("common_lib", common::TargetType::Library, {"common_lib.cpp"}, {}, {}, {}, {});
     BuildTarget lib1("lib1", common::TargetType::Library, {"lib1.cpp"}, {}, {}, {}, {});
     BuildTarget lib2("lib2", common::TargetType::Library, {"lib2.cpp"}, {}, {}, {}, {});
@@ -268,6 +323,8 @@ TEST_F(MakefileEngineTest, build_DiamondDependencies_GeneratesOnlyUniqueRules)
 
 TEST_F(MakefileEngineTest, build_ExecutableWithCompileFlags_GeneratesCompileCommandWithFlags)
 {
+    writeTempFile("main.cpp", "data data data");
+
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {"-O2", "-Wall"}, {});
 
     std::vector<BuildTarget> const targets = {main};
@@ -288,6 +345,8 @@ TEST_F(MakefileEngineTest, build_ExecutableWithCompileFlags_GeneratesCompileComm
 
 TEST_F(MakefileEngineTest, build_ExecutableWithLinkFlags_GeneratesLinkCommandWithFlags)
 {
+    writeTempFile("main.cpp", "data data data");
+
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {"-pthread"});
 
     std::vector<BuildTarget> const targets = {main};
@@ -308,6 +367,9 @@ TEST_F(MakefileEngineTest, build_ExecutableWithLinkFlags_GeneratesLinkCommandWit
 
 TEST_F(MakefileEngineTest, build_NestedStructureWithIncludes_AddsIncludePathsToCompileCommands)
 {
+    writeTempFile("main.cpp", "data data data");
+    writeTempFile("lib.cpp", "data data data");
+
     BuildTarget lib("lib", common::TargetType::Library, {"lib.cpp"}, {"include/lib"}, {}, {}, {});
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {"include/main"}, {}, {}, {});
 
@@ -333,6 +395,9 @@ TEST_F(MakefileEngineTest, build_NestedStructureWithIncludes_AddsIncludePathsToC
 
 TEST_F(MakefileEngineTest, build_NestedStructureWithSystemLibraries_PropagatesSystemLibrariesToLinkCommand)
 {
+    writeTempFile("main.cpp", "data data data");
+    writeTempFile("lib.cpp", "data data data");
+
     BuildTarget lib("lib", common::TargetType::Library, {"lib.cpp"}, {}, {"pthread"}, {}, {});
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {"ncurses"}, {}, {});
 
@@ -362,6 +427,8 @@ TEST_F(MakefileEngineTest, build_CustomEngineBuildPath_GeneratesMakefileWithCust
     compiler = std::make_unique<GccCompiler>(getDefaultCompilerConfig());
     engine = std::make_unique<MakefileEngine>(custom_config, std::move(compiler), output);
 
+    writeTempFile("main.cpp", "data data data");
+
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
 
     std::vector<BuildTarget> const targets = {main};
@@ -386,6 +453,8 @@ TEST_F(MakefileEngineTest, build_CustomCompilerCppStandard_GeneratesCompileComma
     compiler = std::make_unique<GccCompiler>(custom_compiler_config);
     engine = std::make_unique<MakefileEngine>(getDefaultEngineConfig(), std::move(compiler), output);
 
+    writeTempFile("main.cpp", "data data data");
+
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
 
     std::vector<BuildTarget> const targets = {main};
@@ -406,30 +475,22 @@ TEST_F(MakefileEngineTest, build_CustomCompilerCppStandard_GeneratesCompileComma
 
 TEST_F(MakefileEngineTest, build_DefaultStreamConstructor_CreatesMakefile)
 {
-    auto const* test_info = ::testing::UnitTest::GetInstance()->current_test_info();
-    auto const temp_dir = fs::temp_directory_path() / ("buildsystem_test_" + std::string(test_info->name()));
-    fs::remove_all(temp_dir);
-    fs::create_directories(temp_dir);
-
     std::vector<BuildTarget> const targets{};
 
     fs::path expected_path = "Makefile";
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf " +
-                                  temp_dir.string() + "/*.o\n\n";
+                                  temp_dir_.string() + "/*.o\n\n";
 
     { // Scope so engine gets destroyed after building and the file stream is flushed
         compiler = std::make_unique<GccCompiler>(getDefaultCompilerConfig());
         std::unique_ptr<MakefileEngine> file_engine =
-            std::make_unique<MakefileEngine>(EngineConfig{temp_dir}, std::move(compiler));
+            std::make_unique<MakefileEngine>(EngineConfig{temp_dir_}, std::move(compiler));
 
         file_engine->build(targets);
     }
 
     EXPECT_TRUE(fs::exists(expected_path));
     EXPECT_EQ(normalizeNewlines(common::FileManager::readFile(expected_path)), expected_output);
-
-    std::error_code erc;
-    fs::remove_all(temp_dir, erc);
 }
