@@ -25,6 +25,7 @@ class FileManager
      * @return Ouput stream to the given file.
      * @warning The file is cleared upon opening. The contents will be erased when calling this method.
      */
-    [[nodiscard]] static std::ofstream openOutputFileStream(std::filesystem::path const& file_path);
+    [[nodiscard]] static std::ofstream openOutputFileStream(std::filesystem::path const& file_path,
+                                                            bool create_directories = true);
 };
 } // namespace common
