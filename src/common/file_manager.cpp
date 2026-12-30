@@ -1,4 +1,5 @@
 #include "file_manager.hpp"
+#include <filesystem>
 #include <fstream>
 
 namespace common
@@ -31,8 +32,13 @@ std::string FileManager::readFile(std::filesystem::path const& file_path)
     return content;
 }
 
-std::ofstream FileManager::openOutputFileStream(std::filesystem::path const& file_path)
+std::ofstream FileManager::openOutputFileStream(std::filesystem::path const& file_path, bool create_directories)
 {
+    if (create_directories && file_path.has_parent_path())
+    {
+        std::filesystem::create_directories(file_path.parent_path());
+    }
+
     std::ofstream file(file_path);
 
     if (!file)
