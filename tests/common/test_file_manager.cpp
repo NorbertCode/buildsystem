@@ -102,6 +102,29 @@ TEST_F(FileManagerTest, openOutputFileStream_NonExistentFile_FileGetsCreated)
     EXPECT_EQ(FileManager::readFile(file_path), expected);
 }
 
+TEST_F(FileManagerTest, openOutputFileStream_NonExistentDirectoryWithCreateDirectoriesTrue_FileGetsCreated)
+{
+    fs::path file_path = temp_dir_ / "nonexistent_dir/file.txt";
+    std::string const expected = "test";
+
+    auto stream = FileManager::openOutputFileStream(file_path, true);
+
+    EXPECT_TRUE(stream.is_open());
+
+    stream << expected;
+    stream.flush();
+
+    EXPECT_EQ(FileManager::readFile(file_path), expected);
+}
+
+TEST_F(FileManagerTest, openOutputFileStream_NonExistentDirectoryWithCreateDirectoriesFalse_ThrowsError)
+{
+    fs::path file_path = temp_dir_ / "nonexistent_dir/file.txt";
+    std::string const expected = "test";
+
+    EXPECT_THROW((void)FileManager::openOutputFileStream(file_path, false), std::runtime_error);
+}
+
 TEST_F(FileManagerTest, openOutputFileStream_FileWithData_FileGetsOverwritten)
 {
     auto const file = writeTempFile("file_with_data.txt", "data data data");
