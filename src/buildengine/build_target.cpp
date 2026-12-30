@@ -78,6 +78,7 @@ std::vector<std::filesystem::path> BuildTarget::getFileHeadersRecursively(
     std::vector<std::filesystem::path> headers;
     std::unordered_set<std::string> visited;
 
+    visited.insert(std::filesystem::weakly_canonical(source_file).string());
     collectHeaders(headers, source_file, include_dir, visited);
     return headers;
 }
