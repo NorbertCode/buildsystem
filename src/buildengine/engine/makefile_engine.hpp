@@ -69,8 +69,9 @@ class MakefileEngine : public AbstractEngine
     void generateRules(const BuildTarget& target);
     void generateCleanRule(std::span<std::filesystem::path const> additional_files);
 
-    [[nodiscard]] std::filesystem::path objectFileFromSource(const std::filesystem::path& source_file) const;
-    [[nodiscard]] std::filesystem::path executableFileFromTarget(BuildTarget const& target) const;
+    [[nodiscard]] std::filesystem::path relativePathFromSource(std::filesystem::path const& source_file) const;
+    [[nodiscard]] static std::filesystem::path objectFileFromSource(std::filesystem::path const& source_file);
+    [[nodiscard]] static std::filesystem::path executableFileFromTarget(BuildTarget const& target);
 
     static std::string joinStrings(std::span<std::string const> strings, std::string_view separator);
 };
