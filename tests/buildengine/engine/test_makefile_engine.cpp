@@ -56,7 +56,10 @@ class MakefileEngineTest : public ::testing::Test
     fs::path writeTempFile(std::string_view filename, std::string_view content) const
     {
         fs::path const path = temp_dir_ / filename;
+        fs::create_directories(path.parent_path());
         std::ofstream output_(path, std::ios::binary); // NOLINT
+
+        EXPECT_TRUE(output_.is_open()) << path;
         output_.write(content.data(), static_cast<std::streamsize>(content.size()));
         return path;
     }
@@ -493,4 +496,418 @@ TEST_F(MakefileEngineTest, build_DefaultStreamConstructor_CreatesMakefile)
 
     EXPECT_TRUE(fs::exists(expected_path));
     EXPECT_EQ(normalizeNewlines(common::FileManager::readFile(expected_path)), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableSingleHeader_GeneratesMakefileWithHeader)
+{
+    writeTempFile("main.cpp", "#include \"utils.hpp\"\nsthidk");
+    writeTempFile("utils.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp utils.hpp\n"
+                                  "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableMultipleHeaders_GeneratesMakefileWithHeaders)
+{
+    writeTempFile("main.cpp", "#include \"utils.hpp\"\n#include \"lib.hpp\"\nsthidk");
+    writeTempFile("utils.hpp", "data data data");
+    writeTempFile("lib.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp utils.hpp lib.hpp\n"
+                                  "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_MultipleExecutablesMultipleHeaders_GeneratesMakefileWithHeaders)
+{
+    writeTempFile("main.cpp", "#include \"utils.hpp\"\nsthidk");
+    writeTempFile("app.cpp", "#include \"lib.hpp\"\nsthidk");
+    writeTempFile("utils.hpp", "data data data");
+    writeTempFile("lib.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {}),
+        BuildTarget("app", common::TargetType::Executable, {"app.cpp"}, {}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp utils.hpp\n"
+                                  "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "build/app.o: app.cpp lib.hpp\n"
+                                  "\tg++ -std=c++17 -c app.cpp -o build/app.o\n\n"
+                                  "all: build/app\n"
+                                  "build/app: build/app.o\n"
+                                  "\tg++ build/app.o -o build/app\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main build/app\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableNestedHeaders_GeneratesMakefileWithHeaders)
+{
+    writeTempFile("main.cpp", "#include \"utils.hpp\"\nsthidk");
+    writeTempFile("utils.hpp", "#include \"lib.hpp\"\ndata data data");
+    writeTempFile("lib.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp utils.hpp lib.hpp\n"
+                                  "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_OnlyLibrariesNestedHeaders_GeneratesMakefileWithHeaders)
+{
+    writeTempFile("lib.cpp", "#include \"utils.hpp\"\nsthidk");
+    writeTempFile("utils.hpp", "#include \"common.hpp\"\ndata data data");
+    writeTempFile("common.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Library, {"lib.cpp"}, {}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/lib.o: lib.cpp utils.hpp common.hpp\n"
+                                  "\tg++ -std=c++17 -c lib.cpp -o build/lib.o\n\n"
+                                  "clean:\n\trm -rf build/*.o\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableIncludeDir_GeneratesMakefileWithIncludeHeader)
+{
+    writeTempFile("main.cpp", "#include \"utils.hpp\"\nsthidk");
+    writeTempFile("include/utils.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {"include"}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp include/utils.hpp\n"
+                                  "\tg++ -std=c++17 -Iinclude -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableMultipleIncludeDirs_ResolvesByOrder)
+{
+    writeTempFile("main.cpp", "#include \"shared.hpp\"\n#include \"only_second.hpp\"\nsthidk");
+    writeTempFile("inc1/shared.hpp", "#include \"only_first.hpp\"\n");
+    writeTempFile("inc1/only_first.hpp", "data data data");
+    writeTempFile("inc2/shared.hpp", "#include \"should_not_appear.hpp\"\n");
+    writeTempFile("inc2/should_not_appear.hpp", "data data data");
+    writeTempFile("inc2/only_second.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {"inc1", "inc2"}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp inc1/shared.hpp inc1/only_first.hpp inc2/only_second.hpp\n"
+                                  "\tg++ -std=c++17 -Iinc1 -Iinc2 -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableTransitiveIncludeAcrossDirs_ResolvesChain)
+{
+    writeTempFile("main.cpp", "#include \"a.hpp\"\nsthidk");
+    writeTempFile("inc1/a.hpp", "#include \"b.hpp\"\n");
+    writeTempFile("inc2/b.hpp", "#include \"c.hpp\"\n");
+    writeTempFile("inc2/c.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {"inc1", "inc2"}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp inc1/a.hpp inc2/b.hpp inc2/c.hpp\n"
+                                  "\tg++ -std=c++17 -Iinc1 -Iinc2 -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableLocalHeaderShadowsIncludeDir_PrefersLocalHeader)
+{
+    writeTempFile("main.cpp", "#include \"config.hpp\"\nsthidk");
+    writeTempFile("config.hpp", "#include \"local_only.hpp\"\n");
+    writeTempFile("local_only.hpp", "data data data");
+    writeTempFile("include/config.hpp", "#include \"inc_only.hpp\"\n");
+    writeTempFile("include/inc_only.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {"include"}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp config.hpp local_only.hpp\n"
+                                  "\tg++ -std=c++17 -Iinclude -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableNonexistentHeaders_IgnoresMissingAndSystemHeaders)
+{
+    writeTempFile("main.cpp", "#include <vector>\n#include \"missing.hpp\"\n#include \"utils.hpp\"\nsthidk");
+    writeTempFile("utils.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp utils.hpp\n"
+                                  "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableNonexistentIncludeDir_DoesNotFail)
+{
+    writeTempFile("main.cpp", "#include \"utils.hpp\"\n#include \"missing.hpp\"\nsthidk");
+    writeTempFile("utils.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {"does_not_exist"}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp utils.hpp\n"
+                                  "\tg++ -std=c++17 -Idoes_not_exist -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableCyclicHeaders_BreaksCycleWithoutDuplicates)
+{
+    writeTempFile("main.cpp", "#include \"a.hpp\"\nsthidk");
+    writeTempFile("a.hpp", "#include \"b.hpp\"\n");
+    writeTempFile("b.hpp", "#include \"a.hpp\"\n#include \"c.hpp\"\n");
+    writeTempFile("c.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp a.hpp b.hpp c.hpp\n"
+                                  "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableSelfAndSourceCycle_DoesNotLoopOrDuplicate)
+{
+    writeTempFile("main.cpp", "#include \"utils.hpp\"\nsthidk");
+    writeTempFile("utils.hpp", "#include \"utils.hpp\"\n#include \"main.cpp\"\n");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp utils.hpp\n"
+                                  "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableDiamondHeaders_DeduplicatesSharedHeader)
+{
+    writeTempFile("main.cpp", "#include \"a.hpp\"\n#include \"b.hpp\"\nsthidk");
+    writeTempFile("a.hpp", "#include \"common.hpp\"\n");
+    writeTempFile("b.hpp", "#include \"common.hpp\"\n");
+    writeTempFile("common.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp a.hpp common.hpp b.hpp\n"
+                                  "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableRelativeNestedPaths_NormalizesAndResolvesFromHeaderDir)
+{
+    writeTempFile("main.cpp", "#include \"sub/a.hpp\"\nsthidk");
+    writeTempFile("sub/a.hpp", "#include \"b.hpp\"\n#include \"../common.hpp\"\n");
+    writeTempFile("sub/b.hpp", "data data data");
+    writeTempFile("common.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp sub/a.hpp sub/b.hpp common.hpp\n"
+                                  "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableSameHeaderDifferentSpellings_DeduplicatesCanonicalPath)
+{
+    writeTempFile("main.cpp", "#include \"common.hpp\"\n#include \"sub/a.hpp\"\nsthidk");
+    writeTempFile("include/common.hpp", "data data data");
+    writeTempFile("sub/a.hpp", "#include \"../include/common.hpp\"\n");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {"include"}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp include/common.hpp sub/a.hpp\n"
+                                  "\tg++ -std=c++17 -Iinclude -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_MultipleExecutablesSharedHeader_IncludesHeaderInEachRule)
+{
+    writeTempFile("main.cpp", "#include \"common.hpp\"\nsthidk");
+    writeTempFile("app.cpp", "#include \"common.hpp\"\nsthidk");
+    writeTempFile("common.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {}),
+        BuildTarget("app", common::TargetType::Executable, {"app.cpp"}, {}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp common.hpp\n"
+                                  "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "build/app.o: app.cpp common.hpp\n"
+                                  "\tg++ -std=c++17 -c app.cpp -o build/app.o\n\n"
+                                  "all: build/app\n"
+                                  "build/app: build/app.o\n"
+                                  "\tg++ build/app.o -o build/app\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main build/app\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_MultipleSourcesSharedHeader_IncludesHeaderInEachRule)
+{
+    writeTempFile("main.cpp", "#include \"common.hpp\"\nsthidk");
+    writeTempFile("sort.cpp", "#include \"common.hpp\"\nsthidk");
+    writeTempFile("common.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp", "sort.cpp"}, {}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp common.hpp\n"
+                                  "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
+                                  "build/sort.o: sort.cpp common.hpp\n"
+                                  "\tg++ -std=c++17 -c sort.cpp -o build/sort.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o build/sort.o\n"
+                                  "\tg++ build/main.o build/sort.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
+}
+
+TEST_F(MakefileEngineTest, build_SingleExecutableSingleIncorrectHeader_IgnoresIncorrectHeader)
+{
+    writeTempFile("main.cpp", "#include \"common\"\n#include \"common.hpp\"\nsthidk");
+    writeTempFile("common.hpp", "data data data");
+
+    std::vector<BuildTarget> const targets = {
+        BuildTarget("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {})};
+    std::string expected_output = ".DEFAULT_GOAL := all\n"
+                                  ".PHONY: all clean\n\n"
+                                  "build/main.o: main.cpp common.hpp\n"
+                                  "\tg++ -std=c++17 -c main.cpp -o build/main.o\n\n"
+                                  "all: build/main\n"
+                                  "build/main: build/main.o\n"
+                                  "\tg++ build/main.o -o build/main\n\n"
+                                  "clean:\n\trm -rf build/*.o build/main\n\n";
+    engine->build(targets);
+
+    EXPECT_EQ(normalizeSlashes(output.str()), expected_output);
 }
