@@ -62,9 +62,16 @@ void MakefileEngine::generateRules(BuildTarget const& target)
     {
         std::filesystem::path const object_file = objectFileFromSource(source_file);
         auto const command = joinStrings(getCompiler().generateCompileCommand(source_file, object_file, target), " ");
+        auto const headers = target.getFileHeadersRecursively(source_file, target.getIncludes());
 
-        output_stream_.get() << object_file.string() << ": " << source_file.string() << "\n";
-        output_stream_.get() << "\t" << command << "\n\n";
+        output_stream_.get() << object_file.string() << ": " << source_file.string();
+
+        for (auto const& header : headers)
+        {
+            output_stream_.get() << " " << header.string();
+        }
+
+        output_stream_.get() << "\n\t" << command << "\n\n";
     }
 
     if (target.getType() == common::TargetType::Executable)

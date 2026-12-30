@@ -70,7 +70,7 @@ class BuildTarget
      * @return Vector of header file paths.
      */
     [[nodiscard]] std::vector<std::filesystem::path> getFileHeadersRecursively(
-        std::filesystem::path const& source_file, std::vector<std::filesystem::path> const& include_dir) const;
+        std::filesystem::path const& source_file, std::span<std::filesystem::path const> include_dir) const;
 
     /**
      * @brief Collects system libraries of this build target and all its dependencies recursively without duplicates.
@@ -106,7 +106,7 @@ class BuildTarget
 
     [[nodiscard]] static std::optional<std::filesystem::path> resolveInclude(
         std::filesystem::path const& raw_include, std::filesystem::path const& including_file,
-        std::vector<std::filesystem::path> const& include_dir);
+        std::span<std::filesystem::path const> include_dir);
 
     // The below methods have `out` as an argument to prevent allocations
     // They also use pointers instead of reference_wrapper, because reference_wrapper isn't hashable
@@ -116,7 +116,7 @@ class BuildTarget
                         std::unordered_set<BuildTarget const*>& visited) const;
 
     void collectHeaders(std::vector<std::filesystem::path>& out, std::filesystem::path const& current_file,
-                        std::vector<std::filesystem::path> const& include_dir,
+                        std::span<std::filesystem::path const> include_dir,
                         std::unordered_set<std::string>& visited) const;
 
     void collectSystemLibraries(std::vector<std::string_view>& out, std::unordered_set<std::string_view>& seen,

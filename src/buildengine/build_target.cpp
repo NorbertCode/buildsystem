@@ -73,7 +73,7 @@ std::vector<std::reference_wrapper<std::filesystem::path const>> BuildTarget::ge
 }
 
 std::vector<std::filesystem::path> BuildTarget::getFileHeadersRecursively(
-    std::filesystem::path const& source_file, std::vector<std::filesystem::path> const& include_dir) const
+    std::filesystem::path const& source_file, std::span<std::filesystem::path const> include_dir) const
 {
     std::vector<std::filesystem::path> headers;
     std::unordered_set<std::string> visited;
@@ -100,7 +100,7 @@ void BuildTarget::addDependency(BuildTarget const& dependency)
 
 std::optional<std::filesystem::path> BuildTarget::resolveInclude(std::filesystem::path const& raw_include,
                                                                  std::filesystem::path const& including_file,
-                                                                 std::vector<std::filesystem::path> const& include_dir)
+                                                                 std::span<std::filesystem::path const> include_dir)
 {
     std::error_code erc;
 
@@ -145,7 +145,7 @@ void BuildTarget::collectSources(std::vector<std::reference_wrapper<std::filesys
 }
 
 void BuildTarget::collectHeaders(std::vector<std::filesystem::path>& out, std::filesystem::path const& current_file,
-                                 std::vector<std::filesystem::path> const& include_dir,
+                                 std::span<std::filesystem::path const> include_dir,
                                  std::unordered_set<std::string>& visited) const
 {
     for (auto const& raw_include : scanIncludes(common::FileManager::readFile(current_file)))
