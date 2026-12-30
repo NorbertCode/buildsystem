@@ -22,7 +22,8 @@ MakefileEngine::MakefileEngine(EngineConfig config, std::unique_ptr<AbstractComp
 
 MakefileEngine::MakefileEngine(EngineConfig config, std::unique_ptr<AbstractCompiler> compiler)
     : AbstractEngine(std::move(config), std::move(compiler)),
-      file_stream_(common::FileManager::openOutputFileStream("Makefile")), output_stream_(file_stream_)
+      file_stream_(common::FileManager::openOutputFileStream(getConfig().build_path / "Makefile")),
+      output_stream_(file_stream_)
 {
 }
 
