@@ -22,6 +22,7 @@ class FileManager
     /**
      * @brief Opens and returns a file as a stream ready to write into.
      * @param file_path Path to file which content we want to copy.
+     * @param create_directories Whether to create parent directories if they don't exist.
      * @return Ouput stream to the given file.
      * @warning The file is cleared upon opening. The contents will be erased when calling this method.
      */
