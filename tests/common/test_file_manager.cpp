@@ -120,7 +120,6 @@ TEST_F(FileManagerTest, openOutputFileStream_NonExistentDirectoryWithCreateDirec
 TEST_F(FileManagerTest, openOutputFileStream_NonExistentDirectoryWithCreateDirectoriesFalse_ThrowsError)
 {
     fs::path file_path = temp_dir_ / "nonexistent_dir/file.txt";
-    std::string const expected = "test";
 
     EXPECT_THROW((void)FileManager::openOutputFileStream(file_path, false), std::runtime_error);
 }
