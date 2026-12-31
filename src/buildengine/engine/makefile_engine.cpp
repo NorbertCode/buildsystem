@@ -22,7 +22,8 @@ MakefileEngine::MakefileEngine(EngineConfig config, std::unique_ptr<AbstractComp
 
 MakefileEngine::MakefileEngine(EngineConfig config, std::unique_ptr<AbstractCompiler> compiler)
     : AbstractEngine(std::move(config), std::move(compiler)),
-      file_stream_(common::FileManager::openOutputFileStream("Makefile")), output_stream_(file_stream_)
+      file_stream_(common::FileManager::openOutputFileStream(getConfig().build_path / "Makefile")),
+      output_stream_(file_stream_)
 {
 }
 
@@ -60,10 +61,13 @@ void MakefileEngine::generateRules(BuildTarget const& target)
 {
     for (auto const& source_file : target.getSources())
     {
-        std::filesystem::path const object_file = objectFileFromSource(source_file);
-        auto const command = joinStrings(getCompiler().generateCompileCommand(source_file, object_file, target), " ");
+        auto const relative_source = relativePathFromSource(source_file);
+        auto const object_file = objectFileFromSource(source_file);
 
-        output_stream_.get() << object_file.string() << ": " << source_file.string() << "\n";
+        auto const command =
+            joinStrings(getCompiler().generateCompileCommand(relative_source, object_file, target), " ");
+
+        output_stream_.get() << object_file.string() << ": " << relative_source.string() << "\n";
         output_stream_.get() << "\t" << command << "\n\n";
     }
 
@@ -113,22 +117,28 @@ std::string MakefileEngine::joinStrings(std::span<std::string const> strings, st
     return output;
 }
 
-std::filesystem::path MakefileEngine::objectFileFromSource(const std::filesystem::path& source_file) const
+std::filesystem::path MakefileEngine::relativePathFromSource(std::filesystem::path const& source_file) const
 {
-    std::filesystem::path object_file = getConfig().build_path / source_file.filename();
+    std::filesystem::path relative_path = std::filesystem::relative(source_file, getConfig().build_path);
+    return relative_path;
+}
+
+std::filesystem::path MakefileEngine::objectFileFromSource(std::filesystem::path const& source_file)
+{
+    std::filesystem::path object_file = source_file.filename();
     object_file.replace_extension(".o");
 
     return object_file;
 }
 
-std::filesystem::path MakefileEngine::executableFileFromTarget(BuildTarget const& target) const
+std::filesystem::path MakefileEngine::executableFileFromTarget(BuildTarget const& target)
 {
-    return getConfig().build_path / target.getName();
+    return target.getName();
 }
 
 void MakefileEngine::generateCleanRule(std::span<std::filesystem::path const> additional_files)
 {
-    output_stream_.get() << "clean:\n\trm -rf " << getConfig().build_path.string() << "/*.o";
+    output_stream_.get() << "clean:\n\trm -rf " << "*.o";
 
     for (auto const& file : additional_files)
     {
