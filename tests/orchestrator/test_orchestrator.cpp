@@ -12,6 +12,12 @@
 namespace fs = std::filesystem;
 using orchestrator::Orchestrator;
 
+std::string normalizeSlashes(std::string str)
+{
+    std::replace(str.begin(), str.end(), '\\', '/');
+    return str;
+}
+
 class OrchestratorTest : public ::testing::Test
 {
   protected:
@@ -55,7 +61,7 @@ TEST_F(OrchestratorTest, BuildWithoutInit_UsesDefaultValues)
 
     std::string const output = common::FileManager::readFile("build/Makefile");
     EXPECT_NE(output.find(default_compiler_config.cpp_standard), std::string::npos);
-    EXPECT_NE(output.find("../main.cpp"), std::string::npos); // Expect main.cpp to be one dir back
+    EXPECT_NE(normalizeSlashes(output).find("../main.cpp"), std::string::npos); // Expect main.cpp to be one dir back
 }
 
 TEST_F(OrchestratorTest, EmptyProject_BuildsWithoutError)
@@ -84,7 +90,7 @@ TEST_F(OrchestratorTest, SingleExecutableTarget_BuildsAndEmitsTargetDetails)
 
     std::string const output = common::FileManager::readFile("Makefile");
     EXPECT_NE(output.find("app"), std::string::npos);
-    EXPECT_NE(output.find("src/main.cpp"), std::string::npos);
+    EXPECT_NE(normalizeSlashes(output).find("src/main.cpp"), std::string::npos);
 }
 
 TEST_F(OrchestratorTest, ValidTargetDependencyChain_BuildsSuccessfully)
