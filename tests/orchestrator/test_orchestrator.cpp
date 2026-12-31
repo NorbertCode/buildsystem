@@ -3,6 +3,7 @@
 #include "file_manager.hpp"
 #include "orchestrator.hpp"
 #include <filesystem>
+#include <fstream>
 #include <gtest/gtest.h>
 #include <stdexcept>
 #include <string>
@@ -21,7 +22,7 @@ class OrchestratorTest : public ::testing::Test
         auto const* test_info = ::testing::UnitTest::GetInstance()->current_test_info();
         temp_dir_ = fs::temp_directory_path() / ("orchestrator_test_" + std::string(test_info->name()));
         fs::remove_all(temp_dir_);
-        fs::create_directories(temp_dir_);
+        fs::create_directories(temp_dir_ / "build");
 
         fs::current_path(temp_dir_);
     }
@@ -43,6 +44,8 @@ TEST_F(OrchestratorTest, BuildWithoutInit_UsesDefaultValues)
     buildengine::CompilerConfig const default_compiler_config;
     buildengine::EngineConfig const default_engine_config;
 
+    std::ofstream("main.cpp"); // NOLINT: Create main.cpp
+
     {
         Orchestrator orchestrator;
 
@@ -50,9 +53,9 @@ TEST_F(OrchestratorTest, BuildWithoutInit_UsesDefaultValues)
         orchestrator.build();
     }
 
-    std::string const output = common::FileManager::readFile("Makefile");
+    std::string const output = common::FileManager::readFile("build/Makefile");
     EXPECT_NE(output.find(default_compiler_config.cpp_standard), std::string::npos);
-    EXPECT_NE(output.find(default_engine_config.build_path.string()), std::string::npos);
+    EXPECT_NE(output.find("../main.cpp"), std::string::npos); // Expect main.cpp to be one dir back
 }
 
 TEST_F(OrchestratorTest, EmptyProject_BuildsWithoutError)
@@ -65,6 +68,9 @@ TEST_F(OrchestratorTest, EmptyProject_BuildsWithoutError)
 
 TEST_F(OrchestratorTest, SingleExecutableTarget_BuildsAndEmitsTargetDetails)
 {
+    std::filesystem::create_directories("src");
+    std::ofstream("src/main.cpp"); // NOLINT: Create main.cpp
+
     {
         Orchestrator orchestrator;
         orchestrator.initProject("c++20", temp_dir_.string());
