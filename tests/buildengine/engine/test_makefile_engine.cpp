@@ -451,7 +451,7 @@ TEST_F(MakefileEngineTest, build_DefaultStreamConstructor_CreatesMakefile)
 
     std::vector<BuildTarget> const targets{};
 
-    fs::path expected_path = "Makefile";
+    fs::path expected_path = temp_dir / "Makefile";
     std::string expected_output = ".DEFAULT_GOAL := all\n"
                                   ".PHONY: all clean\n\n"
                                   "clean:\n\trm -rf *.o\n\n";
