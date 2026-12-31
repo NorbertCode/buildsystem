@@ -5,7 +5,7 @@
 #include "engine/makefile_engine.hpp"
 #include "file_manager.hpp"
 #include "target_type.hpp"
-#include <algorithm>
+#include "test_utils.hpp"
 #include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
@@ -16,12 +16,6 @@
 
 namespace fs = std::filesystem;
 using namespace buildengine;
-
-std::string normalizeSlashes(std::string str)
-{
-    std::replace(str.begin(), str.end(), '\\', '/');
-    return str;
-}
 
 std::string normalizeNewlines(std::string str)
 {

@@ -2,6 +2,7 @@
 #include "engine/abstract_engine.hpp"
 #include "file_manager.hpp"
 #include "orchestrator.hpp"
+#include "test_utils.hpp"
 #include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
@@ -11,12 +12,6 @@
 
 namespace fs = std::filesystem;
 using orchestrator::Orchestrator;
-
-std::string normalizeSlashes(std::string str)
-{
-    std::replace(str.begin(), str.end(), '\\', '/');
-    return str;
-}
 
 class OrchestratorTest : public ::testing::Test
 {
