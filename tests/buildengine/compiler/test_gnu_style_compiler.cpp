@@ -217,3 +217,21 @@ TEST(GnuStyleCompilerTest, generateLinkCommand_WithLinkFlagsWithLibraries_Return
     EXPECT_EQ(command[5], "output");
     EXPECT_EQ(command[6], "-lpthread");
 }
+
+TEST(GnuStyleCompilerTest, generateLinkCommand_DifferentName_GeneratesCommandsWithCorrectName)
+{
+    GnuStyleCompiler const compiler("clang++", example_config);
+    BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {}, {});
+
+    fs::path const source_file = "main.cpp";
+    fs::path const object_file = "main.o";
+
+    auto const command = compiler.generateCompileCommand(source_file, object_file, target);
+
+    EXPECT_EQ(command[0], "clang++");
+    EXPECT_EQ(command[1], "-std=c++17");
+    EXPECT_EQ(command[2], "-c");
+    EXPECT_EQ(command[3], "main.cpp");
+    EXPECT_EQ(command[4], "-o");
+    EXPECT_EQ(command[5], "main.o");
+}
