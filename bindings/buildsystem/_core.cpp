@@ -14,7 +14,9 @@ PYBIND11_MODULE(_core, m)
         .value("Executable", common::TargetType::Executable)
         .value("Library", common::TargetType::Library);
 
-    py::enum_<orchestrator::CompilerType>(m, "CompilerType").value("Gcc", orchestrator::CompilerType::Gcc);
+    py::enum_<orchestrator::CompilerType>(m, "CompilerType")
+        .value("Gcc", orchestrator::CompilerType::Gcc)
+        .value("Clang", orchestrator::CompilerType::Clang);
 
     py::enum_<orchestrator::EngineType>(m, "EngineType").value("Makefile", orchestrator::EngineType::Makefile);
 
