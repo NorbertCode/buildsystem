@@ -1,5 +1,5 @@
 #include "build_target.hpp"
-#include "compiler/gcc_compiler.hpp"
+#include "compiler/gnu_style_compiler.hpp"
 #include <gtest/gtest.h>
 
 namespace fs = std::filesystem;
@@ -7,9 +7,9 @@ using namespace buildengine;
 
 CompilerConfig const example_config{"c++17"};
 
-TEST(GccCompilerTest, generateCompileCommand_NoFlagsNoIncludes_ReturnsCorrectCommand)
+TEST(GnuStyleCompilerTest, generateCompileCommand_NoFlagsNoIncludes_ReturnsCorrectCommand)
 {
-    GccCompiler const compiler(example_config);
+    GnuStyleCompiler const compiler("g++", example_config);
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {}, {});
 
     fs::path const source_file = "main.cpp";
@@ -26,9 +26,9 @@ TEST(GccCompilerTest, generateCompileCommand_NoFlagsNoIncludes_ReturnsCorrectCom
     EXPECT_EQ(command[5], "main.o");
 }
 
-TEST(GccCompilerTest, generateCompileCommand_WithCompileFlags_ReturnsCommandWithFlags)
+TEST(GnuStyleCompilerTest, generateCompileCommand_WithCompileFlags_ReturnsCommandWithFlags)
 {
-    GccCompiler const compiler(example_config);
+    GnuStyleCompiler const compiler("g++", example_config);
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {"-Wall", "-Wextra"}, {});
 
     fs::path const source_file = "main.cpp";
@@ -47,9 +47,9 @@ TEST(GccCompilerTest, generateCompileCommand_WithCompileFlags_ReturnsCommandWith
     EXPECT_EQ(command[7], "main.o");
 }
 
-TEST(GccCompilerTest, generateCompileCommand_WithIncludes_ReturnsCommandWithIncludes)
+TEST(GnuStyleCompilerTest, generateCompileCommand_WithIncludes_ReturnsCommandWithIncludes)
 {
-    GccCompiler const compiler(example_config);
+    GnuStyleCompiler const compiler("g++", example_config);
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {"include"}, {}, {}, {});
 
     fs::path const source_file = "main.cpp";
@@ -67,9 +67,9 @@ TEST(GccCompilerTest, generateCompileCommand_WithIncludes_ReturnsCommandWithIncl
     EXPECT_EQ(command[6], "main.o");
 }
 
-TEST(GccCompilerTest, generateCompileCommand_WithCompileFlagsAndIncludes_ReturnsCommandWithFlagsAndIncludes)
+TEST(GnuStyleCompilerTest, generateCompileCommand_WithCompileFlagsAndIncludes_ReturnsCommandWithFlagsAndIncludes)
 {
-    GccCompiler const compiler(example_config);
+    GnuStyleCompiler const compiler("g++", example_config);
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {"include"}, {}, {"-Wall", "-Wextra"},
                              {});
 
@@ -90,9 +90,9 @@ TEST(GccCompilerTest, generateCompileCommand_WithCompileFlagsAndIncludes_Returns
     EXPECT_EQ(command[8], "main.o");
 }
 
-TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsNoLibraries_ReturnsCorrectCommand)
+TEST(GnuStyleCompilerTest, generateLinkCommand_NoLinkFlagsNoLibraries_ReturnsCorrectCommand)
 {
-    GccCompiler const compiler(example_config);
+    GnuStyleCompiler const compiler("g++", example_config);
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {}, {});
 
     std::vector<fs::path> const object_files = {"main.o", "utils.o"};
@@ -108,9 +108,9 @@ TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsNoLibraries_ReturnsCorrectC
     EXPECT_EQ(command[4], "output_executable");
 }
 
-TEST(GccCompilerTest, generateLinkCommand_WithLinkFlagsNoLibraries_ReturnsCommandWithFlags)
+TEST(GnuStyleCompilerTest, generateLinkCommand_WithLinkFlagsNoLibraries_ReturnsCommandWithFlags)
 {
-    GccCompiler const compiler(example_config);
+    GnuStyleCompiler const compiler("g++", example_config);
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {}, {}, {"-fsanitize=address"});
 
     std::vector<fs::path> const object_files = {"main.o", "utils.o"};
@@ -127,9 +127,9 @@ TEST(GccCompilerTest, generateLinkCommand_WithLinkFlagsNoLibraries_ReturnsComman
     EXPECT_EQ(command[5], "output");
 }
 
-TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsWithLibraries_ReturnsCommandWithLibraries)
+TEST(GnuStyleCompilerTest, generateLinkCommand_NoLinkFlagsWithLibraries_ReturnsCommandWithLibraries)
 {
-    GccCompiler const compiler(example_config);
+    GnuStyleCompiler const compiler("g++", example_config);
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {"pthread"}, {}, {});
 
     std::vector<fs::path> const object_files = {"main.o", "utils.o"};
@@ -146,9 +146,9 @@ TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsWithLibraries_ReturnsComman
     EXPECT_EQ(command[5], "-lpthread");
 }
 
-TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsWithNestedLibraries_ReturnsCommandWithAllLibraries)
+TEST(GnuStyleCompilerTest, generateLinkCommand_NoLinkFlagsWithNestedLibraries_ReturnsCommandWithAllLibraries)
 {
-    GccCompiler const compiler(example_config);
+    GnuStyleCompiler const compiler("g++", example_config);
 
     BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {"ncurses"}, {}, {});
     BuildTarget const dependency("test_dependency", common::TargetType::Library, {}, {}, {"pthread"}, {}, {});
@@ -170,9 +170,9 @@ TEST(GccCompilerTest, generateLinkCommand_NoLinkFlagsWithNestedLibraries_Returns
     EXPECT_EQ(command[6], "-lpthread");
 }
 
-TEST(GccCompilerTest, generateLinkCommand_DeeplyNestedLibraries_LibraryOrderIsFromLeastToMostNested)
+TEST(GnuStyleCompilerTest, generateLinkCommand_DeeplyNestedLibraries_LibraryOrderIsFromLeastToMostNested)
 {
-    GccCompiler const compiler(example_config);
+    GnuStyleCompiler const compiler("g++", example_config);
 
     BuildTarget target("test_target", common::TargetType::Executable, {}, {}, {"A"}, {}, {});
     BuildTarget dependency1("test_dependency1", common::TargetType::Library, {}, {}, {"B"}, {}, {});
@@ -197,9 +197,9 @@ TEST(GccCompilerTest, generateLinkCommand_DeeplyNestedLibraries_LibraryOrderIsFr
     EXPECT_EQ(command[7], "-lC");
 }
 
-TEST(GccCompilerTest, generateLinkCommand_WithLinkFlagsWithLibraries_ReturnsCommandWithFlagsAndLibraries)
+TEST(GnuStyleCompilerTest, generateLinkCommand_WithLinkFlagsWithLibraries_ReturnsCommandWithFlagsAndLibraries)
 {
-    GccCompiler const compiler(example_config);
+    GnuStyleCompiler const compiler("g++", example_config);
     BuildTarget const target("test_target", common::TargetType::Executable, {}, {}, {"pthread"}, {},
                              {"-fsanitize=address"});
 

@@ -1,6 +1,6 @@
 #include "compiler_factory.hpp"
 #include "compiler/abstract_compiler.hpp"
-#include "compiler/gcc_compiler.hpp"
+#include "compiler/gnu_style_compiler.hpp"
 #include <memory>
 #include <stdexcept>
 
@@ -14,7 +14,7 @@ std::unique_ptr<buildengine::AbstractCompiler> CompilerFactory::create(CompilerT
     switch (type)
     {
     case CompilerType::Gcc:
-        compiler = std::make_unique<buildengine::GccCompiler>(std::move(config));
+        compiler = std::make_unique<buildengine::GnuStyleCompiler>("g++", std::move(config));
         break;
     default:
         throw std::runtime_error("Provided compiler type does not exist.");

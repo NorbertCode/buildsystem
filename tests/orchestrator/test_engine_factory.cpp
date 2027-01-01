@@ -1,4 +1,4 @@
-#include "compiler/gcc_compiler.hpp"
+#include "compiler/gnu_style_compiler.hpp"
 #include "engine/abstract_engine.hpp"
 #include "engine/makefile_engine.hpp"
 #include "engine_factory.hpp"
@@ -20,7 +20,7 @@ class EngineFactoryTest : public testing::Test
   protected:
     void SetUp() override
     {
-        compiler = std::make_unique<GccCompiler>(getDefaultCompilerConfig());
+        compiler = std::make_unique<GnuStyleCompiler>("g++", getDefaultCompilerConfig());
     }
 
     static CompilerConfig getDefaultCompilerConfig()

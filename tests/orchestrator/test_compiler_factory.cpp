@@ -1,5 +1,5 @@
 #include "compiler/abstract_compiler.hpp"
-#include "compiler/gcc_compiler.hpp"
+#include "compiler/gnu_style_compiler.hpp"
 #include "compiler_factory.hpp"
 #include <gtest/gtest.h>
 #include <stdexcept>
@@ -19,7 +19,8 @@ TEST(CompilerFactoryTest, create_GccType_ReturnsGccCompiler)
 
     auto const compiler = CompilerFactory::create(type, config);
 
-    EXPECT_TRUE(isInstanceOf<GccCompiler>(*compiler));
+    EXPECT_TRUE(isInstanceOf<GnuStyleCompiler>(*compiler));
+    EXPECT_EQ(compiler->getName(), "g++");
 }
 
 TEST(CompilerFactoryTest, create_InvalidType_ThrowsError)
