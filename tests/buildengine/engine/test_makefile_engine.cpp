@@ -1,6 +1,6 @@
 #include "build_target.hpp"
 #include "compiler/abstract_compiler.hpp"
-#include "compiler/gcc_compiler.hpp"
+#include "compiler/gnu_style_compiler.hpp"
 #include "engine/abstract_engine.hpp"
 #include "engine/makefile_engine.hpp"
 #include "file_manager.hpp"
@@ -33,7 +33,7 @@ class MakefileEngineTest : public ::testing::Test
   protected:
     void SetUp() override
     {
-        compiler = std::make_unique<GccCompiler>(getDefaultCompilerConfig());
+        compiler = std::make_unique<GnuStyleCompiler>("g++", getDefaultCompilerConfig());
         engine = std::make_unique<MakefileEngine>(getDefaultEngineConfig(), std::move(compiler), output);
     }
 
@@ -359,7 +359,7 @@ TEST_F(MakefileEngineTest, build_NestedStructureWithSystemLibraries_PropagatesSy
 TEST_F(MakefileEngineTest, build_CustomEngineBuildPath_GeneratesMakefileWithCustomBuildPath)
 {
     EngineConfig const custom_config{"custom_build"};
-    compiler = std::make_unique<GccCompiler>(getDefaultCompilerConfig());
+    compiler = std::make_unique<GnuStyleCompiler>("g++", getDefaultCompilerConfig());
     engine = std::make_unique<MakefileEngine>(custom_config, std::move(compiler), output);
 
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
@@ -383,7 +383,7 @@ TEST_F(MakefileEngineTest, build_CustomEngineBuildPath_GeneratesMakefileWithCust
 TEST_F(MakefileEngineTest, build_CustomCompilerCppStandard_GeneratesCompileCommandsWithCustomCppStandard)
 {
     CompilerConfig const custom_compiler_config{"c++20"};
-    compiler = std::make_unique<GccCompiler>(custom_compiler_config);
+    compiler = std::make_unique<GnuStyleCompiler>("g++", custom_compiler_config);
     engine = std::make_unique<MakefileEngine>(getDefaultEngineConfig(), std::move(compiler), output);
 
     BuildTarget main("main", common::TargetType::Executable, {"main.cpp"}, {}, {}, {}, {});
@@ -420,7 +420,7 @@ TEST_F(MakefileEngineTest, build_DefaultStreamConstructor_CreatesMakefile)
                                   temp_dir.string() + "/*.o\n\n";
 
     { // Scope so engine gets destroyed after building and the file stream is flushed
-        compiler = std::make_unique<GccCompiler>(getDefaultCompilerConfig());
+        compiler = std::make_unique<GnuStyleCompiler>("g++", getDefaultCompilerConfig());
         std::unique_ptr<MakefileEngine> file_engine =
             std::make_unique<MakefileEngine>(EngineConfig{temp_dir}, std::move(compiler));
 

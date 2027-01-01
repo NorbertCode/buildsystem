@@ -1,7 +1,7 @@
 add_library(
     buildengine
     build_target.cpp
-    compiler/gcc_compiler.cpp
+    compiler/gnu_style_compiler.cpp
     engine/makefile_engine.cpp
 )
 

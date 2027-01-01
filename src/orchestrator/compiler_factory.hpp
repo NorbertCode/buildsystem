@@ -13,7 +13,8 @@ namespace orchestrator
  */
 enum class CompilerType : std::uint8_t
 {
-    Gcc ///< Uses buildengine::GccCompiler.
+    Gcc,  ///< Uses buildengine::GnuStyleCompiler with "g++" name.
+    Clang ///< Uses buildengine::GnuStyleCompiler with "clang++" name.
 };
 
 class CompilerFactory

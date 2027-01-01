@@ -1,4 +1,4 @@
-#include "gcc_compiler.hpp"
+#include "gnu_style_compiler.hpp"
 #include "build_target.hpp"
 #include <filesystem>
 #include <format>
@@ -8,16 +8,19 @@
 
 namespace buildengine
 {
-GccCompiler::GccCompiler(CompilerConfig config) : AbstractCompiler(std::move(config)) {}
+GnuStyleCompiler::GnuStyleCompiler(std::string name, CompilerConfig config)
+    : AbstractCompiler(std::move(config)), name_(std::move(name))
+{
+}
 
-std::string_view GccCompiler::getName() const
+std::string_view GnuStyleCompiler::getName() const
 {
     return name_;
 }
 
-std::vector<std::string> GccCompiler::generateCompileCommand(std::filesystem::path const& source_file,
-                                                             std::filesystem::path const& object_file,
-                                                             BuildTarget const& target) const
+std::vector<std::string> GnuStyleCompiler::generateCompileCommand(std::filesystem::path const& source_file,
+                                                                  std::filesystem::path const& object_file,
+                                                                  BuildTarget const& target) const
 {
     std::vector<std::string> arguments{};
 
@@ -43,9 +46,9 @@ std::vector<std::string> GccCompiler::generateCompileCommand(std::filesystem::pa
     return arguments;
 }
 
-std::vector<std::string> GccCompiler::generateLinkCommand(std::span<std::filesystem::path const> object_files,
-                                                          std::filesystem::path const& output_file,
-                                                          BuildTarget const& target) const
+std::vector<std::string> GnuStyleCompiler::generateLinkCommand(std::span<std::filesystem::path const> object_files,
+                                                               std::filesystem::path const& output_file,
+                                                               BuildTarget const& target) const
 {
     std::vector<std::string> arguments{};
 

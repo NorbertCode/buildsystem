@@ -15,7 +15,7 @@ set_target_properties(gtest gtest_main gmock gmock_main PROPERTIES EXPORT_COMPIL
 add_executable(
     tests
     buildengine/test_build_target.cpp
-    buildengine/compiler/test_gcc_compiler.cpp
+    buildengine/compiler/test_gnu_style_compiler.cpp
     buildengine/engine/test_makefile_engine.cpp
     graphgenerator/test_dependency_graph.cpp
     graphgenerator/test_topological_sort.cpp

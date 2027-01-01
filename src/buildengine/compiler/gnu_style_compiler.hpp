@@ -9,12 +9,17 @@
 namespace buildengine
 {
 /**
- * @brief AbstractCompiler implementation using the `g++` compiler.
+ * @brief AbstractCompiler implementation for GNU-style compilers (gcc, clang)
  */
-class GccCompiler : public AbstractCompiler
+class GnuStyleCompiler : public AbstractCompiler
 {
   public:
-    GccCompiler(CompilerConfig config);
+    /**
+     * @param name Name of the compiler. Will be used as the name of the command to call (g++, clang++). Moved into the
+     * compiler.
+     * @param config Configuration options for the compiler. Moved into the compiler.
+     */
+    GnuStyleCompiler(std::string name, CompilerConfig config);
 
     [[nodiscard]] std::string_view getName() const override;
 
@@ -27,6 +32,6 @@ class GccCompiler : public AbstractCompiler
                                                                BuildTarget const& target) const override;
 
   private:
-    static constexpr std::string_view name_ = "g++";
+    std::string name_;
 };
 } // namespace buildengine
